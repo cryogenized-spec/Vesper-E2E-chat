@@ -1,0 +1,277 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Active Encrypted Chat Thread — Vesper</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="0a847221eb6dc97c===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#B58952',
+        'on-primary': '#111518',
+        'primary-container': '#3B2B17',
+        'on-primary-container': '#FFDDB7',
+        'secondary': '#8BAFD2',
+        'on-secondary': '#111518',
+        'surface': '#111518',
+        'on-surface': '#EEF1F5',
+        'on-surface-variant': '#A8ABAF',
+        'surface-container-low': '#161B20',
+        'surface-container': '#1E242B',
+        'surface-container-high': '#272F38',
+        'surface-container-highest': '#313B46',
+        'outline': '#4A525D',
+        'outline-variant': '#2A313A',
+        'success': '#58C487',
+        'on-success': '#111518',
+        'warning': '#D2A369',
+        'on-warning': '#111518',
+        'error': '#FF6B6B',
+        'on-error': '#111518',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['15px', { lineHeight: '22px', letterSpacing: '0.8px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.4px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="relative min-h-screen max-w-md mx-auto flex flex-col bg-surface border-x border-outline-variant">
+
+    <!-- Thread Header -->
+    <header class="sticky top-0 z-20 bg-surface-container-low border-b border-outline-variant px-gutter-md py-gutter-md flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm min-w-0">
+        <!-- COMPONENT: button-icon -->
+        <a href="../chat-list/ChatList.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Back to chat list" class="inline-flex items-center justify-center w-10 h-10 rounded-full text-on-surface hover:bg-surface-container-high transition-colors duration-state-change ease-state-change shrink-0">
+          <span class="material-symbols-outlined text-[22px]">arrow_back</span>
+        </a>
+
+        <div class="relative shrink-0 w-10 h-10 rounded-full bg-primary-container border border-primary flex items-center justify-center">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-primary-container">MV</span>
+          <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-success border-2 border-surface-container-low" aria-hidden="true"></span>
+        </div>
+
+        <div class="min-w-0 flex flex-col">
+          <h1 data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate">Mara Vance</h1>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-success">Online · Direct</span>
+        </div>
+      </div>
+
+      <!-- Clickable E2EE Verification Shield Badge -->
+      <a href="../key-verification/KeyVerification.html" aria-label="Verify end-to-end encryption keys" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-primary-container border border-primary text-on-primary-container hover:opacity-90 transition-opacity duration-state-change ease-state-change shrink-0">
+        <span class="material-symbols-outlined text-primary text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;">verified_user</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Verified</span>
+      </a>
+    </header>
+
+    <!-- Message Stream -->
+    <main id="message-stream" class="flex-1 px-page-margin py-gutter-lg flex flex-col gap-gutter-md overflow-y-auto">
+
+      <!-- E2EE System Banner -->
+      <div class="mx-auto max-w-xs flex items-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full bg-surface-container-low border border-outline-variant text-center">
+        <span class="material-symbols-outlined text-primary text-[16px] shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;">lock</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Messages are end-to-end encrypted</span>
+      </div>
+
+      <!-- Incoming Message -->
+      <div class="flex flex-col items-start gap-gutter-xs max-w-[82%]">
+        <div class="bg-surface-container border border-outline-variant rounded-lg rounded-bl-sm px-gutter-lg py-gutter-md">
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface text-pretty">Just rotated the session key on my workstation. Did the new fingerprint show up on your end?</p>
+          <div class="flex items-center justify-end gap-gutter-xs mt-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">14:12</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Outgoing Message -->
+      <div class="self-end flex flex-col items-end gap-gutter-xs max-w-[82%]">
+        <div class="bg-surface-container-high border border-outline-variant rounded-lg rounded-br-sm px-gutter-lg py-gutter-md">
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface text-balance">Yes—matched the 60-digit safety number. Disappearing timer is set to 1h.</p>
+          <div class="flex items-center justify-end gap-gutter-xs mt-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">14:14</span>
+            <span class="material-symbols-outlined text-primary text-[16px]" aria-label="Read">done_all</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Incoming Voice-Note Waveform Bubble -->
+      <div class="flex flex-col items-start gap-gutter-xs max-w-[84%]">
+        <div class="w-full bg-surface-container border border-outline-variant rounded-lg rounded-bl-sm px-gutter-md py-gutter-md flex flex-col gap-gutter-sm">
+          <div class="flex items-center gap-gutter-md">
+            <button id="voice-play-btn" type="button" aria-label="Play voice note" class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0 transition-transform duration-state-change active:scale-95">
+              <span id="voice-play-icon" class="material-symbols-outlined text-[22px]">play_arrow</span>
+            </button>
+            <!-- Waveform Bars -->
+            <div class="flex items-center gap-1 h-8 flex-1" aria-hidden="true">
+              <span class="w-1 h-3 rounded-full bg-primary"></span>
+              <span class="w-1 h-5 rounded-full bg-primary"></span>
+              <span class="w-1 h-7 rounded-full bg-primary"></span>
+              <span class="w-1 h-4 rounded-full bg-primary"></span>
+              <span class="w-1 h-6 rounded-full bg-primary"></span>
+              <span class="w-1 h-8 rounded-full bg-primary"></span>
+              <span class="w-1 h-5 rounded-full bg-primary"></span>
+              <span class="w-1 h-3 rounded-full bg-outline"></span>
+              <span class="w-1 h-6 rounded-full bg-outline"></span>
+              <span class="w-1 h-4 rounded-full bg-outline"></span>
+              <span class="w-1 h-7 rounded-full bg-outline"></span>
+              <span class="w-1 h-5 rounded-full bg-outline"></span>
+              <span class="w-1 h-3 rounded-full bg-outline"></span>
+              <span class="w-1 h-6 rounded-full bg-outline"></span>
+              <span class="w-1 h-4 rounded-full bg-outline"></span>
+              <span class="w-1 h-2 rounded-full bg-outline"></span>
+            </div>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums shrink-0">0:24</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary">Encrypted voice note</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">14:18</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Outgoing Message -->
+      <div class="self-end flex flex-col items-end gap-gutter-xs max-w-[82%]">
+        <div class="bg-surface-container-high border border-outline-variant rounded-lg rounded-br-sm px-gutter-lg py-gutter-md">
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface text-pretty">Got it. Sending the hardware token attestation now.</p>
+          <div class="flex items-center justify-end gap-gutter-xs mt-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">14:19</span>
+            <span class="material-symbols-outlined text-primary text-[16px]" aria-label="Read">done_all</span>
+          </div>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- Bottom Input Bar -->
+    <footer class="sticky bottom-0 z-20 bg-surface-container-low border-t border-outline-variant px-gutter-md py-gutter-sm">
+      <form id="composer-form" class="flex items-center gap-gutter-sm">
+        <button type="button" aria-label="Attach encrypted file" class="inline-flex items-center justify-center w-10 h-10 rounded-full text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-state-change shrink-0">
+          <span class="material-symbols-outlined text-[22px]">attach_file</span>
+        </button>
+
+        <input id="message-input" type="text" aria-label="Write an encrypted message" placeholder="Message Mara Vance..." class="flex-1 bg-surface-container border border-outline-variant rounded-full px-gutter-lg py-gutter-sm font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-0">
+
+        <button id="mic-send-btn" type="submit" aria-label="Record voice note" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-primary text-on-primary transition-transform duration-state-change active:scale-95 shrink-0">
+          <span id="mic-send-icon" class="material-symbols-outlined text-[20px]">mic</span>
+        </button>
+      </form>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      const input = document.getElementById('message-input');
+      const btn = document.getElementById('mic-send-btn');
+      const icon = document.getElementById('mic-send-icon');
+      const form = document.getElementById('composer-form');
+      const stream = document.getElementById('message-stream');
+      const voiceBtn = document.getElementById('voice-play-btn');
+      const voiceIcon = document.getElementById('voice-play-icon');
+
+      let playing = false;
+      voiceBtn.addEventListener('click', () => {
+        playing = !playing;
+        voiceIcon.textContent = playing ? 'pause' : 'play_arrow';
+        voiceBtn.setAttribute('aria-label', playing ? 'Pause voice note' : 'Play voice note');
+      });
+
+      input.addEventListener('input', () => {
+        const hasText = input.value.trim().length > 0;
+        icon.textContent = hasText ? 'send' : 'mic';
+        btn.setAttribute('aria-label', hasText ? 'Send encrypted message' : 'Record voice note');
+      });
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const text = input.value.trim();
+        if (!text) return;
+
+        const wrapper = document.createElement('div');
+        wrapper.className = 'self-end flex flex-col items-end gap-gutter-xs max-w-[82%]';
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+
+        wrapper.innerHTML = `
+          <div class="bg-surface-container-high border border-outline-variant rounded-lg rounded-br-sm px-gutter-lg py-gutter-md">
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface text-pretty"></p>
+            <div class="flex items-center justify-end gap-gutter-xs mt-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">${hh}:${mm}</span>
+              <span class="material-symbols-outlined text-on-surface-variant text-[16px]" aria-label="Sent">done</span>
+            </div>
+          </div>
+        `;
+        wrapper.querySelector('p').textContent = text;
+        stream.appendChild(wrapper);
+        input.value = '';
+        icon.textContent = 'mic';
+        btn.setAttribute('aria-label', 'Record voice note');
+        stream.scrollTop = stream.scrollHeight;
+      });
+    })();
+  </script>
+
+
+</body></html>

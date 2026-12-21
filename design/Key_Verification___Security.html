@@ -1,0 +1,259 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Key Verification &amp; Security — Vesper</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="0a847221eb6dc97c===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#B58952',
+        'on-primary': '#111518',
+        'primary-container': '#3B2B17',
+        'on-primary-container': '#FFDDB7',
+        'secondary': '#8BAFD2',
+        'on-secondary': '#111518',
+        'surface': '#111518',
+        'on-surface': '#EEF1F5',
+        'on-surface-variant': '#A8ABAF',
+        'surface-container-low': '#161B20',
+        'surface-container': '#1E242B',
+        'surface-container-high': '#272F38',
+        'surface-container-highest': '#313B46',
+        'outline': '#4A525D',
+        'outline-variant': '#2A313A',
+        'success': '#58C487',
+        'on-success': '#111518',
+        'warning': '#D2A369',
+        'on-warning': '#111518',
+        'error': '#FF6B6B',
+        'on-error': '#111518',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['15px', { lineHeight: '22px', letterSpacing: '0.8px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.4px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="relative min-h-screen max-w-md mx-auto flex flex-col bg-surface border-x border-outline-variant">
+
+    <!-- Top Modal Header -->
+    <header class="sticky top-0 z-20 bg-surface-container-low border-b border-outline-variant px-gutter-md py-gutter-md flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm min-w-0">
+        <a href="../active-chat/ActiveEncryptedChat.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Close security drawer" class="inline-flex items-center justify-center w-10 h-10 rounded-full text-on-surface hover:bg-surface-container-high transition-colors duration-state-change ease-state-change shrink-0">
+          <span class="material-symbols-outlined text-[22px]">close</span>
+        </a>
+        <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface truncate">Verify Safety Number</h1>
+      </div>
+      <span class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-primary-container border border-primary shrink-0">
+        <span class="material-symbols-outlined text-primary text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;">verified_user</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-primary-container">E2EE</span>
+      </span>
+    </header>
+
+    <main class="flex-1 px-page-margin py-gutter-lg flex flex-col gap-gutter-xl">
+
+      <!-- Contact Session Summary -->
+      <section class="flex items-center gap-gutter-md p-gutter-md rounded-lg bg-surface-container border border-outline-variant">
+        <div class="w-11 h-11 rounded-full bg-primary-container border border-primary flex items-center justify-center shrink-0">
+          <span data-design-text-token="title-md" class="font-title text-title-md text-on-primary-container">MV</span>
+        </div>
+        <div class="flex flex-col min-w-0">
+          <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Mara Vance</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant truncate">Key ID · 4F9A 88C1 2E04 9D3B</span>
+        </div>
+      </section>
+
+      <!-- QR Code Viewer / Scanner Card -->
+      <section class="flex flex-col items-center gap-gutter-md p-gutter-lg rounded-xl bg-surface-container border border-outline-variant">
+        <div class="w-full flex items-center justify-between">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Session QR Code</span>
+          <button type="button" id="toggle-scanner-btn" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-surface-container-high border border-outline-variant text-on-surface hover:bg-surface-container-highest transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-primary text-[16px]">qr_code_scanner</span>
+            <span data-design-text-token="label-sm" id="scanner-btn-label" class="font-label text-label-sm">Open scanner</span>
+          </button>
+        </div>
+
+        <!-- Crisp Geometric QR Matrix (SVG) -->
+        <div class="p-gutter-md rounded-lg bg-on-surface flex items-center justify-center">
+          <svg width="144" height="144" viewBox="0 0 24 24" fill="none" aria-label="Safety number QR code" role="img">
+            <rect width="24" height="24" fill="#EEF1F5"></rect>
+            <!-- Top-left finder -->
+            <rect x="2" y="2" width="6" height="6" fill="#111518"></rect>
+            <rect x="3" y="3" width="4" height="4" fill="#EEF1F5"></rect>
+            <rect x="4" y="4" width="2" height="2" fill="#111518"></rect>
+            <!-- Top-right finder -->
+            <rect x="16" y="2" width="6" height="6" fill="#111518"></rect>
+            <rect x="17" y="3" width="4" height="4" fill="#EEF1F5"></rect>
+            <rect x="18" y="4" width="2" height="2" fill="#111518"></rect>
+            <!-- Bottom-left finder -->
+            <rect x="2" y="16" width="6" height="6" fill="#111518"></rect>
+            <rect x="3" y="17" width="4" height="4" fill="#EEF1F5"></rect>
+            <rect x="4" y="18" width="2" height="2" fill="#111518"></rect>
+            <!-- Data modules -->
+            <rect x="10" y="2" width="2" height="2" fill="#111518"></rect>
+            <rect x="13" y="3" width="2" height="2" fill="#111518"></rect>
+            <rect x="10" y="6" width="3" height="2" fill="#111518"></rect>
+            <rect x="2" y="10" width="2" height="3" fill="#111518"></rect>
+            <rect x="6" y="10" width="2" height="2" fill="#111518"></rect>
+            <rect x="10" y="10" width="4" height="4" fill="#B58952"></rect>
+            <rect x="16" y="10" width="2" height="2" fill="#111518"></rect>
+            <rect x="20" y="10" width="2" height="3" fill="#111518"></rect>
+            <rect x="10" y="16" width="2" height="2" fill="#111518"></rect>
+            <rect x="14" y="15" width="2" height="3" fill="#111518"></rect>
+            <rect x="18" y="16" width="2" height="2" fill="#111518"></rect>
+            <rect x="10" y="20" width="3" height="2" fill="#111518"></rect>
+            <rect x="16" y="20" width="2" height="2" fill="#111518"></rect>
+            <rect x="20" y="19" width="2" height="3" fill="#111518"></rect>
+          </svg>
+        </div>
+
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-center text-pretty">
+          Scan Mara Vance’s code in person or compare the 60-digit safety number below out-of-band.
+        </p>
+      </section>
+
+      <!-- 60-Digit Safety Number Grid -->
+      <section class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">60-Digit Safety Number</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">12 × 5 digits</span>
+        </div>
+        <div class="grid grid-cols-3 gap-gutter-sm p-gutter-lg rounded-lg bg-surface-container border border-outline-variant text-center">
+          <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">48192</span>
+          <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">73014</span>
+          <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">66281</span>
+          <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">90452</span>
+          <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">11738</span>
+          <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">59204</span>
+          <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">83176</span>
+          <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">20495</span>
+          <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">77120</span>
+          <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">38461</span>
+          <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">92510</span>
+          <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">64837</span>
+        </div>
+      </section>
+
+      <!-- Disappearing Messages Timer Selector -->
+      <section class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center gap-gutter-xs">
+          <span class="material-symbols-outlined text-primary text-[18px]">timer</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Disappearing Messages</span>
+        </div>
+        <div role="radiogroup" aria-label="Disappearing messages timer" class="grid grid-cols-4 gap-gutter-xs p-gutter-xs bg-surface-container rounded-full border border-outline-variant">
+          <button type="button" role="radio" aria-checked="false" data-timer="off" class="timer-opt py-gutter-sm rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Off</span>
+          </button>
+          <button type="button" role="radio" aria-checked="false" data-timer="5m" class="timer-opt py-gutter-sm rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">5m</span>
+          </button>
+          <button type="button" role="radio" aria-checked="true" data-timer="1h" class="timer-opt py-gutter-sm rounded-full bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">1h</span>
+          </button>
+          <button type="button" role="radio" aria-checked="false" data-timer="24h" class="timer-opt py-gutter-sm rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">24h</span>
+          </button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Action -->
+    <footer class="sticky bottom-0 z-20 bg-surface-container-low border-t border-outline-variant px-page-margin py-gutter-md">
+      <!-- COMPONENT: button-primary -->
+      <button id="verify-confirm-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm bg-primary text-on-primary font-label text-label-lg px-gutter-xl py-gutter-md rounded-full transition-colors duration-state-change ease-state-change hover:opacity-90 active:scale-[0.98]">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">check_circle</span>
+        <span data-design-text-token="label-lg" id="verify-btn-text">Mark as verified</span>
+      </button>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      const timerOpts = document.querySelectorAll('.timer-opt');
+      timerOpts.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          timerOpts.forEach((b) => {
+            const active = b === btn;
+            b.setAttribute('aria-checked', active ? 'true' : 'false');
+            b.className = active
+              ? 'timer-opt py-gutter-sm rounded-full bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change'
+              : 'timer-opt py-gutter-sm rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-lg transition-colors duration-state-change';
+          });
+        });
+      });
+
+      const verifyBtn = document.getElementById('verify-confirm-btn');
+      const verifyText = document.getElementById('verify-btn-text');
+      verifyBtn.addEventListener('click', () => {
+        verifyText.textContent = 'Session verified';
+      });
+    })();
+  </script>
+
+
+</body></html>

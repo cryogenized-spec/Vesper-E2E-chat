@@ -1,0 +1,638 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vesper Desktop — 3-Pane Workspace</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="0a847221eb6dc97c===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#B58952',
+        'on-primary': '#111518',
+        'primary-container': '#3B2B17',
+        'on-primary-container': '#FFDDB7',
+        'secondary': '#8BAFD2',
+        'on-secondary': '#111518',
+        'surface': '#111518',
+        'on-surface': '#EEF1F5',
+        'on-surface-variant': '#A8ABAF',
+        'surface-container-low': '#161B20',
+        'surface-container': '#1E242B',
+        'surface-container-high': '#272F38',
+        'surface-container-highest': '#313B46',
+        'outline': '#4A525D',
+        'outline-variant': '#2A313A',
+        'success': '#58C487',
+        'on-success': '#111518',
+        'warning': '#D2A369',
+        'on-warning': '#111518',
+        'error': '#FF6B6B',
+        'on-error': '#111518',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['15px', { lineHeight: '22px', letterSpacing: '0.8px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.4px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div id="workspace-grid" class="min-h-screen w-full grid grid-cols-1 lg:grid-cols-[320px_1fr_360px] bg-surface">
+
+    <!-- LEFT SIDEBAR: Chat List -->
+    <aside class="min-h-screen flex flex-col bg-surface-container-low border-r border-outline-variant">
+
+      <!-- Sidebar Header -->
+      <div class="px-gutter-lg pt-gutter-lg pb-gutter-md border-b border-outline-variant flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-primary text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;">shield_lock</span>
+            <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Vesper</h1>
+          </div>
+          <a href="../new-secret-chat/NewSecretChat.html" aria-label="New secret chat" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-primary text-on-primary hover:opacity-90 transition-opacity duration-state-change">
+            <span class="material-symbols-outlined text-[18px]">edit_square</span>
+          </a>
+        </div>
+
+        <!-- Search Bar -->
+        <!-- COMPONENT: searchbar-standard -->
+        <form data-component-id="searchbar-standard" data-component-type="searchbar" data-component-variant="standard" role="search" onsubmit="return false;" class="relative flex items-center w-full bg-surface-container border border-outline-variant rounded-full px-gutter-md py-gutter-sm focus-within:border-primary transition-colors duration-state-change ease-state-change">
+          <button type="submit" aria-label="Submit search" class="text-on-surface-variant flex items-center justify-center mr-gutter-sm">
+            <span class="material-symbols-outlined text-[18px]">search</span>
+          </button>
+          <input id="desktop-chat-search" type="search" aria-label="Search encrypted chats" placeholder="Search chats or keys..." class="w-full bg-transparent border-none p-0 font-body text-body-sm text-on-surface placeholder:text-on-surface-variant focus:ring-0">
+        </form>
+
+        <!-- Compact Filter Tabs -->
+        <!-- COMPONENT: tabs-horizontal -->
+        <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal">
+          <div role="tablist" aria-label="Conversation filters" class="flex items-center gap-gutter-xs">
+            <button role="tab" data-filter="all" aria-selected="true" class="filter-tab px-gutter-md py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-sm transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-sm">All</span>
+            </button>
+            <button role="tab" data-filter="encrypted" aria-selected="false" class="filter-tab px-gutter-md py-gutter-xs rounded-full bg-surface-container text-on-surface-variant hover:text-on-surface border border-outline-variant font-label text-label-sm transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-sm">Encrypted</span>
+            </button>
+            <button role="tab" data-filter="groups" aria-selected="false" class="filter-tab px-gutter-md py-gutter-xs rounded-full bg-surface-container text-on-surface-variant hover:text-on-surface border border-outline-variant font-label text-label-sm transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-sm">Groups</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Thread List -->
+      <div class="flex-1 overflow-y-auto px-gutter-md py-gutter-md flex flex-col gap-gutter-xs">
+        <div class="flex items-center justify-between px-gutter-xs pb-gutter-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Pinned</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary">E2EE</span>
+        </div>
+
+        <!-- Pinned 1: Mara Vance (Selected) -->
+        <button type="button" data-category="encrypted" data-name="mara vance" class="chat-row w-full text-left flex items-center gap-gutter-md p-gutter-md rounded-lg bg-surface-container border border-primary transition-colors duration-state-change">
+          <div class="relative shrink-0 w-10 h-10 rounded-full bg-primary-container border border-primary flex items-center justify-center">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-primary-container">MV</span>
+            <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-success border-2 border-surface-container" aria-hidden="true"></span>
+          </div>
+          <div class="flex-1 min-w-0 flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-xs">
+              <div class="flex items-center gap-gutter-xs min-w-0">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface truncate">Mara Vance</span>
+                <span class="material-symbols-outlined text-primary text-[15px] shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;">verified_user</span>
+              </div>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums shrink-0">14:18</span>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-xs">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface truncate">Voice note · 0:24</span>
+              <span class="material-symbols-outlined text-primary text-[16px] shrink-0">done_all</span>
+            </div>
+          </div>
+        </button>
+
+        <!-- Pinned 2: Soren Lindqvist -->
+        <button type="button" data-category="encrypted" data-name="soren lindqvist" class="chat-row w-full text-left flex items-center gap-gutter-md p-gutter-md rounded-lg hover:bg-surface-container transition-colors duration-state-change">
+          <div class="relative shrink-0 w-10 h-10 rounded-full bg-surface-container-highest border border-outline flex items-center justify-center">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">SL</span>
+            <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-success border-2 border-surface-container-low" aria-hidden="true"></span>
+          </div>
+          <div class="flex-1 min-w-0 flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-xs">
+              <div class="flex items-center gap-gutter-xs min-w-0">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface truncate">Soren Lindqvist</span>
+                <span class="material-symbols-outlined text-primary text-[15px] shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;">lock</span>
+              </div>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary tabular-nums shrink-0">14:22</span>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-xs">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant truncate">Rotated relay keys—check fingerprint.</span>
+              <span data-design-text-token="label-sm" class="shrink-0 inline-flex items-center justify-center min-w-6 h-6 px-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-sm tabular-nums">2</span>
+            </div>
+          </div>
+        </button>
+
+        <div class="flex items-center justify-between px-gutter-xs pt-gutter-md pb-gutter-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Recent</span>
+        </div>
+
+        <!-- Chat 3: Signal Core Ops -->
+        <button type="button" data-category="groups" data-name="signal core ops" class="chat-row w-full text-left flex items-center gap-gutter-md p-gutter-md rounded-lg hover:bg-surface-container transition-colors duration-state-change">
+          <div class="shrink-0 w-10 h-10 rounded-md bg-surface-container-high border border-outline-variant flex items-center justify-center">
+            <span class="material-symbols-outlined text-on-surface-variant text-[20px]">group</span>
+          </div>
+          <div class="flex-1 min-w-0 flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-xs">
+              <div class="flex items-center gap-gutter-xs min-w-0">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface truncate">Signal Core Ops</span>
+                <span class="material-symbols-outlined text-primary text-[15px] shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;">lock</span>
+              </div>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary tabular-nums shrink-0">13:45</span>
+            </div>
+            <div class="flex items-center justify-between gap-gutter-xs">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant truncate">Elena: Quorum updated to 3/5</span>
+              <span data-design-text-token="label-sm" class="shrink-0 inline-flex items-center justify-center min-w-6 h-6 px-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-sm tabular-nums">5</span>
+            </div>
+          </div>
+        </button>
+
+        <!-- Chat 4: Kaelen Cho -->
+        <button type="button" data-category="encrypted" data-name="kaelen cho" class="chat-row w-full text-left flex items-center gap-gutter-md p-gutter-md rounded-lg hover:bg-surface-container transition-colors duration-state-change">
+          <div class="shrink-0 w-10 h-10 rounded-full bg-surface-container-high border border-outline-variant flex items-center justify-center">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">KC</span>
+          </div>
+          <div class="flex-1 min-w-0 flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-xs">
+              <div class="flex items-center gap-gutter-xs min-w-0">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface truncate">Kaelen Cho</span>
+                <span class="material-symbols-outlined text-primary text-[15px] shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;">lock</span>
+              </div>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums shrink-0">11:04</span>
+            </div>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant truncate">Confirmed SHA-256 checksum.</span>
+          </div>
+        </button>
+
+        <!-- Chat 5: Nadia Rostova -->
+        <button type="button" data-category="encrypted" data-name="nadia rostova" class="chat-row w-full text-left flex items-center gap-gutter-md p-gutter-md rounded-lg hover:bg-surface-container transition-colors duration-state-change">
+          <div class="shrink-0 w-10 h-10 rounded-full bg-surface-container-high border border-outline-variant flex items-center justify-center">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">NR</span>
+          </div>
+          <div class="flex-1 min-w-0 flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-xs">
+              <div class="flex items-center gap-gutter-xs min-w-0">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface truncate">Nadia Rostova</span>
+                <span class="material-symbols-outlined text-on-surface-variant text-[15px] shrink-0">lock</span>
+              </div>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums shrink-0">Yesterday</span>
+            </div>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant truncate">Switch to P2P direct mode tonight.</span>
+          </div>
+        </button>
+      </div>
+
+      <!-- Compact User Profile / Settings Footer -->
+      <div class="px-gutter-lg py-gutter-md border-t border-outline-variant bg-surface-container-low flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <div class="relative shrink-0 w-9 h-9 rounded-full bg-primary-container border border-primary flex items-center justify-center">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-primary-container">AK</span>
+            <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-success border-2 border-surface-container-low" aria-hidden="true"></span>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface truncate">Alex K.</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant truncate">7A2C · 90E4</span>
+          </div>
+        </div>
+        <a href="../desktop-privacy-settings/DesktopPrivacySettings.html" aria-label="Open privacy and device settings" class="inline-flex items-center justify-center w-9 h-9 rounded-full text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]">settings</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- CENTER PANE: Active Encrypted Thread -->
+    <main class="min-h-screen flex flex-col bg-surface">
+
+      <!-- Thread Header -->
+      <header class="sticky top-0 z-20 bg-surface-container-low border-b border-outline-variant px-gutter-xl py-gutter-md flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <div class="relative shrink-0 w-10 h-10 rounded-full bg-primary-container border border-primary flex items-center justify-center">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-primary-container">MV</span>
+            <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-success border-2 border-surface-container-low" aria-hidden="true"></span>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate">Mara Vance</h2>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-success">Online · P2P Direct</span>
+          </div>
+        </div>
+
+        <!-- Clickable Verified E2EE Shield Badge (Toggles Right Inspector) -->
+        <button id="toggle-inspector-btn" type="button" aria-expanded="true" aria-controls="security-inspector" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-primary-container border border-primary text-on-primary-container hover:opacity-90 transition-opacity duration-state-change shrink-0">
+          <span class="material-symbols-outlined text-primary text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;">verified_user</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Verified E2EE</span>
+        </button>
+      </header>
+
+      <!-- Message Stream -->
+      <div id="desktop-message-stream" class="flex-1 px-gutter-xl py-gutter-lg flex flex-col gap-gutter-md overflow-y-auto">
+
+        <!-- System Encryption Banner -->
+        <div class="mx-auto flex items-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full bg-surface-container-low border border-outline-variant">
+          <span class="material-symbols-outlined text-primary text-[16px] shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;">lock</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Messages are end-to-end encrypted · 1h disappearing timer</span>
+        </div>
+
+        <!-- Incoming Message -->
+        <div class="flex flex-col items-start max-w-lg">
+          <div class="bg-surface-container border border-outline-variant rounded-lg rounded-bl-sm px-gutter-lg py-gutter-md">
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface text-pretty">Just rotated the session key on my workstation. Did the new fingerprint show up on your end?</p>
+            <div class="flex items-center justify-end mt-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">14:12</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Outgoing Message -->
+        <div class="self-end flex flex-col items-end max-w-lg">
+          <div class="bg-surface-container-high border border-outline-variant rounded-lg rounded-br-sm px-gutter-lg py-gutter-md">
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface text-balance">Yes—matched the 60-digit safety number. Disappearing timer is set to 1h.</p>
+            <div class="flex items-center justify-end gap-gutter-xs mt-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">14:14</span>
+              <span class="material-symbols-outlined text-primary text-[16px]" aria-label="Read">done_all</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Voice-Note Waveform Bubble -->
+        <div class="flex flex-col items-start max-w-md w-full">
+          <div class="w-full bg-surface-container border border-outline-variant rounded-lg rounded-bl-sm px-gutter-md py-gutter-md flex flex-col gap-gutter-sm">
+            <div class="flex items-center gap-gutter-md">
+              <button id="desktop-voice-btn" type="button" aria-label="Play voice note" class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0 transition-transform duration-state-change active:scale-95">
+                <span id="desktop-voice-icon" class="material-symbols-outlined text-[22px]">play_arrow</span>
+              </button>
+              <div class="flex items-center gap-1 h-8 flex-1" aria-hidden="true">
+                <span class="w-1 h-3 rounded-full bg-primary"></span>
+                <span class="w-1 h-5 rounded-full bg-primary"></span>
+                <span class="w-1 h-7 rounded-full bg-primary"></span>
+                <span class="w-1 h-4 rounded-full bg-primary"></span>
+                <span class="w-1 h-6 rounded-full bg-primary"></span>
+                <span class="w-1 h-8 rounded-full bg-primary"></span>
+                <span class="w-1 h-5 rounded-full bg-primary"></span>
+                <span class="w-1 h-3 rounded-full bg-outline"></span>
+                <span class="w-1 h-6 rounded-full bg-outline"></span>
+                <span class="w-1 h-4 rounded-full bg-outline"></span>
+                <span class="w-1 h-7 rounded-full bg-outline"></span>
+                <span class="w-1 h-5 rounded-full bg-outline"></span>
+                <span class="w-1 h-3 rounded-full bg-outline"></span>
+                <span class="w-1 h-6 rounded-full bg-outline"></span>
+                <span class="w-1 h-4 rounded-full bg-outline"></span>
+                <span class="w-1 h-2 rounded-full bg-outline"></span>
+              </div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums shrink-0">0:24</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary">Encrypted voice note</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">14:18</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Outgoing Message -->
+        <div class="self-end flex flex-col items-end max-w-lg">
+          <div class="bg-surface-container-high border border-outline-variant rounded-lg rounded-br-sm px-gutter-lg py-gutter-md">
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface text-pretty">Got it. Sending the hardware token attestation now.</p>
+            <div class="flex items-center justify-end gap-gutter-xs mt-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">14:19</span>
+              <span class="material-symbols-outlined text-primary text-[16px]" aria-label="Read">done_all</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Bottom Composer Bar -->
+      <div class="sticky bottom-0 z-20 bg-surface-container-low border-t border-outline-variant px-gutter-xl py-gutter-md">
+        <form id="desktop-composer-form" class="flex items-center gap-gutter-sm">
+          <button type="button" aria-label="Attach encrypted file" class="inline-flex items-center justify-center w-10 h-10 rounded-full text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-state-change shrink-0">
+            <span class="material-symbols-outlined text-[20px]">attach_file</span>
+          </button>
+
+          <input id="desktop-message-input" type="text" aria-label="Write an encrypted message" placeholder="Message Mara Vance..." class="flex-1 bg-surface-container border border-outline-variant rounded-full px-gutter-lg py-gutter-sm font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-0">
+
+          <button id="desktop-mic-send-btn" type="submit" aria-label="Record voice note" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-primary text-on-primary transition-transform duration-state-change active:scale-95 shrink-0">
+            <span id="desktop-mic-send-icon" class="material-symbols-outlined text-[20px]">mic</span>
+          </button>
+        </form>
+      </div>
+    </main>
+
+    <!-- RIGHT INSPECTOR DRAWER: Key Verification & Session Security -->
+    <aside id="security-inspector" class="min-h-screen flex flex-col bg-surface-container-low border-l border-outline-variant">
+
+      <!-- Inspector Header -->
+      <div class="px-gutter-lg py-gutter-md border-b border-outline-variant flex items-center justify-between">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-primary text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;">verified_user</span>
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Session Security</h2>
+        </div>
+        <button id="close-inspector-btn" type="button" aria-label="Close security inspector" class="inline-flex items-center justify-center w-8 h-8 rounded-full text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto px-gutter-lg py-gutter-lg flex flex-col gap-gutter-lg">
+
+        <!-- QR Code Verification Block -->
+        <section class="flex flex-col items-center gap-gutter-md p-gutter-md rounded-lg bg-surface-container border border-outline-variant">
+          <div class="w-full flex items-center justify-between">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Verification QR</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary">4F9A · 88C1</span>
+          </div>
+          <div class="p-gutter-sm rounded-md bg-on-surface flex items-center justify-center">
+            <svg width="112" height="112" viewBox="0 0 24 24" fill="none" aria-label="Safety number QR code" role="img">
+              <rect width="24" height="24" fill="#EEF1F5"></rect>
+              <rect x="2" y="2" width="6" height="6" fill="#111518"></rect>
+              <rect x="3" y="3" width="4" height="4" fill="#EEF1F5"></rect>
+              <rect x="4" y="4" width="2" height="2" fill="#111518"></rect>
+              <rect x="16" y="2" width="6" height="6" fill="#111518"></rect>
+              <rect x="17" y="3" width="4" height="4" fill="#EEF1F5"></rect>
+              <rect x="18" y="4" width="2" height="2" fill="#111518"></rect>
+              <rect x="2" y="16" width="6" height="6" fill="#111518"></rect>
+              <rect x="3" y="17" width="4" height="4" fill="#EEF1F5"></rect>
+              <rect x="4" y="18" width="2" height="2" fill="#111518"></rect>
+              <rect x="10" y="2" width="2" height="2" fill="#111518"></rect>
+              <rect x="13" y="3" width="2" height="2" fill="#111518"></rect>
+              <rect x="10" y="6" width="3" height="2" fill="#111518"></rect>
+              <rect x="2" y="10" width="2" height="3" fill="#111518"></rect>
+              <rect x="6" y="10" width="2" height="2" fill="#111518"></rect>
+              <rect x="10" y="10" width="4" height="4" fill="#B58952"></rect>
+              <rect x="16" y="10" width="2" height="2" fill="#111518"></rect>
+              <rect x="20" y="10" width="2" height="3" fill="#111518"></rect>
+              <rect x="10" y="16" width="2" height="2" fill="#111518"></rect>
+              <rect x="14" y="15" width="2" height="3" fill="#111518"></rect>
+              <rect x="18" y="16" width="2" height="2" fill="#111518"></rect>
+              <rect x="10" y="20" width="3" height="2" fill="#111518"></rect>
+              <rect x="16" y="20" width="2" height="2" fill="#111518"></rect>
+              <rect x="20" y="19" width="2" height="3" fill="#111518"></rect>
+            </svg>
+          </div>
+        </section>
+
+        <!-- 60-Digit Safety Number Grid -->
+        <section class="flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">60-Digit Safety Number</span>
+          </div>
+          <div class="grid grid-cols-3 gap-gutter-sm p-gutter-md rounded-lg bg-surface-container border border-outline-variant text-center">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">48192</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">73014</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">66281</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">90452</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">11738</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">59204</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">83176</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">20495</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">77120</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">38461</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">92510</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">64837</span>
+          </div>
+        </section>
+
+        <!-- Disappearing Messages Timer -->
+        <section class="flex flex-col gap-gutter-sm">
+          <div class="flex items-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-primary text-[18px]">timer</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Disappearing Messages</span>
+          </div>
+          <div role="radiogroup" aria-label="Disappearing messages timer" class="grid grid-cols-4 gap-gutter-xs p-gutter-xs bg-surface-container rounded-full border border-outline-variant">
+            <button type="button" role="radio" aria-checked="false" class="timer-opt py-gutter-xs rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-sm transition-colors duration-state-change">
+              <span data-design-text-token="label-sm">Off</span>
+            </button>
+            <button type="button" role="radio" aria-checked="false" class="timer-opt py-gutter-xs rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-sm transition-colors duration-state-change">
+              <span data-design-text-token="label-sm">5m</span>
+            </button>
+            <button type="button" role="radio" aria-checked="true" class="timer-opt py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-sm transition-colors duration-state-change">
+              <span data-design-text-token="label-sm">1h</span>
+            </button>
+            <button type="button" role="radio" aria-checked="false" class="timer-opt py-gutter-xs rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-sm transition-colors duration-state-change">
+              <span data-design-text-token="label-sm">24h</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Quick Session Toggles -->
+        <section class="flex flex-col gap-gutter-sm">
+          <!-- COMPONENT: toggle-description -->
+          <label data-component-id="toggle-description" data-component-type="toggle" data-component-variant="with-description" class="flex items-center justify-between gap-gutter-md bg-surface-container px-gutter-md py-gutter-md rounded-md border border-outline-variant cursor-pointer">
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">P2P Direct Mode</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Bypass relay servers.</span>
+            </div>
+            <button type="button" role="switch" aria-checked="true" class="switch-btn relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full bg-primary border border-primary transition-colors duration-state-change">
+              <span class="switch-thumb pointer-events-none inline-block h-5 w-5 translate-x-6 rounded-full bg-on-primary transition-transform duration-state-change"></span>
+            </button>
+          </label>
+
+          <!-- COMPONENT: toggle-description -->
+          <label data-component-id="toggle-description" data-component-type="toggle" data-component-variant="with-description" class="flex items-center justify-between gap-gutter-md bg-surface-container px-gutter-md py-gutter-md rounded-md border border-outline-variant cursor-pointer">
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Burn After Reading</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Purge immediately on read.</span>
+            </div>
+            <button type="button" role="switch" aria-checked="false" class="switch-btn relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full bg-surface-container-highest border border-outline transition-colors duration-state-change">
+              <span class="switch-thumb pointer-events-none inline-block h-5 w-5 translate-x-1 rounded-full bg-on-surface-variant transition-transform duration-state-change"></span>
+            </button>
+          </label>
+        </section>
+
+      </div>
+    </aside>
+
+  </div>
+
+  <script>
+    (function () {
+      const grid = document.getElementById('workspace-grid');
+      const inspector = document.getElementById('security-inspector');
+      const toggleBtn = document.getElementById('toggle-inspector-btn');
+      const closeBtn = document.getElementById('close-inspector-btn');
+
+      function setInspectorOpen(open) {
+        inspector.hidden = !open;
+        toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        grid.className = open
+          ? 'min-h-screen w-full grid grid-cols-1 lg:grid-cols-[320px_1fr_360px] bg-surface'
+          : 'min-h-screen w-full grid grid-cols-1 lg:grid-cols-[320px_1fr] bg-surface';
+      }
+
+      toggleBtn.addEventListener('click', () => setInspectorOpen(inspector.hidden));
+      closeBtn.addEventListener('click', () => setInspectorOpen(false));
+
+      // Filter & search
+      const tabs = document.querySelectorAll('.filter-tab');
+      const rows = document.querySelectorAll('.chat-row');
+      const searchInput = document.getElementById('desktop-chat-search');
+      let activeFilter = 'all';
+
+      function applyFilters() {
+        const q = (searchInput.value || '').trim().toLowerCase();
+        rows.forEach((row) => {
+          const cat = row.getAttribute('data-category');
+          const name = row.getAttribute('data-name') || '';
+          const matchesFilter = activeFilter === 'all' || cat === activeFilter;
+          const matchesQuery = !q || name.includes(q) || row.textContent.toLowerCase().includes(q);
+          row.hidden = !(matchesFilter && matchesQuery);
+        });
+      }
+
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          activeFilter = tab.getAttribute('data-filter');
+          tabs.forEach((t) => {
+            const selected = t === tab;
+            t.setAttribute('aria-selected', selected ? 'true' : 'false');
+            t.className = selected
+              ? 'filter-tab px-gutter-md py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-sm transition-colors duration-state-change ease-state-change'
+              : 'filter-tab px-gutter-md py-gutter-xs rounded-full bg-surface-container text-on-surface-variant hover:text-on-surface border border-outline-variant font-label text-label-sm transition-colors duration-state-change ease-state-change';
+          });
+          applyFilters();
+        });
+      });
+
+      searchInput.addEventListener('input', applyFilters);
+
+      // Voice note & composer
+      const voiceBtn = document.getElementById('desktop-voice-btn');
+      const voiceIcon = document.getElementById('desktop-voice-icon');
+      let playing = false;
+      voiceBtn.addEventListener('click', () => {
+        playing = !playing;
+        voiceIcon.textContent = playing ? 'pause' : 'play_arrow';
+      });
+
+      const input = document.getElementById('desktop-message-input');
+      const sendBtn = document.getElementById('desktop-mic-send-btn');
+      const sendIcon = document.getElementById('desktop-mic-send-icon');
+      const form = document.getElementById('desktop-composer-form');
+      const stream = document.getElementById('desktop-message-stream');
+
+      input.addEventListener('input', () => {
+        const hasText = input.value.trim().length > 0;
+        sendIcon.textContent = hasText ? 'send' : 'mic';
+        sendBtn.setAttribute('aria-label', hasText ? 'Send encrypted message' : 'Record voice note');
+      });
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const text = input.value.trim();
+        if (!text) return;
+        const wrapper = document.createElement('div');
+        wrapper.className = 'self-end flex flex-col items-end max-w-lg';
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        wrapper.innerHTML = `
+          <div class="bg-surface-container-high border border-outline-variant rounded-lg rounded-br-sm px-gutter-lg py-gutter-md">
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface text-pretty"></p>
+            <div class="flex items-center justify-end gap-gutter-xs mt-gutter-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant tabular-nums">${hh}:${mm}</span>
+              <span class="material-symbols-outlined text-on-surface-variant text-[16px]" aria-label="Sent">done</span>
+            </div>
+          </div>
+        `;
+        wrapper.querySelector('p').textContent = text;
+        stream.appendChild(wrapper);
+        input.value = '';
+        sendIcon.textContent = 'mic';
+      });
+
+      // Timer & toggles
+      const timerOpts = document.querySelectorAll('.timer-opt');
+      timerOpts.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          timerOpts.forEach((b) => {
+            const active = b === btn;
+            b.setAttribute('aria-checked', active ? 'true' : 'false');
+            b.className = active
+              ? 'timer-opt py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-sm transition-colors duration-state-change'
+              : 'timer-opt py-gutter-xs rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-sm transition-colors duration-state-change';
+          });
+        });
+      });
+
+      document.querySelectorAll('.switch-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.getAttribute('aria-checked') !== 'true';
+          btn.setAttribute('aria-checked', next ? 'true' : 'false');
+          const thumb = btn.querySelector('.switch-thumb');
+          if (next) {
+            btn.className = 'switch-btn relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full bg-primary border border-primary transition-colors duration-state-change';
+            thumb.className = 'switch-thumb pointer-events-none inline-block h-5 w-5 translate-x-6 rounded-full bg-on-primary transition-transform duration-state-change';
+          } else {
+            btn.className = 'switch-btn relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full bg-surface-container-highest border border-outline transition-colors duration-state-change';
+            thumb.className = 'switch-thumb pointer-events-none inline-block h-5 w-5 translate-x-1 rounded-full bg-on-surface-variant transition-transform duration-state-change';
+          }
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

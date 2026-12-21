@@ -1,0 +1,277 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy &amp; Device Settings — Vesper</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="0a847221eb6dc97c===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#B58952',
+        'on-primary': '#111518',
+        'primary-container': '#3B2B17',
+        'on-primary-container': '#FFDDB7',
+        'secondary': '#8BAFD2',
+        'on-secondary': '#111518',
+        'surface': '#111518',
+        'on-surface': '#EEF1F5',
+        'on-surface-variant': '#A8ABAF',
+        'surface-container-low': '#161B20',
+        'surface-container': '#1E242B',
+        'surface-container-high': '#272F38',
+        'surface-container-highest': '#313B46',
+        'outline': '#4A525D',
+        'outline-variant': '#2A313A',
+        'success': '#58C487',
+        'on-success': '#111518',
+        'warning': '#D2A369',
+        'on-warning': '#111518',
+        'error': '#FF6B6B',
+        'on-error': '#111518',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['15px', { lineHeight: '22px', letterSpacing: '0.8px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.4px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="relative min-h-screen max-w-md mx-auto flex flex-col bg-surface border-x border-outline-variant">
+
+    <!-- Top Header -->
+    <header class="sticky top-0 z-20 bg-surface border-b border-outline-variant px-page-margin py-gutter-lg flex items-center justify-between">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-primary text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;">admin_panel_settings</span>
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Privacy &amp; Devices</h1>
+      </div>
+    </header>
+
+    <main class="flex-1 px-page-margin py-gutter-lg pb-24 flex flex-col gap-gutter-xl">
+
+      <!-- Local Identity Block -->
+      <section class="flex items-center gap-gutter-md p-gutter-lg rounded-lg bg-surface-container border border-outline-variant">
+        <div class="w-12 h-12 rounded-full bg-primary-container border border-primary flex items-center justify-center shrink-0">
+          <span data-design-text-token="title-md" class="font-title text-title-md text-on-primary-container">AK</span>
+        </div>
+        <div class="flex flex-col min-w-0">
+          <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Alex K. · @alex.k</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary tabular-nums truncate">7A2C · 90E4 · 11B8 · 5F02</span>
+        </div>
+      </section>
+
+      <!-- Linked Devices -->
+      <section class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between px-gutter-xs">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Linked Devices</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary">2 active</span>
+        </div>
+
+        <div class="flex flex-col rounded-lg bg-surface-container border border-outline-variant divide-y divide-outline-variant">
+          <div class="flex items-center justify-between gap-gutter-md p-gutter-lg">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <span class="material-symbols-outlined text-primary text-[22px] shrink-0">laptop_mac</span>
+              <div class="flex flex-col min-w-0">
+                <span data-design-text-token="body-md" class="font-body text-body-md font-medium text-on-surface truncate">MacBook Pro 14</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-success">Active now · Verified</span>
+              </div>
+            </div>
+            <button type="button" class="text-on-surface-variant hover:text-error transition-colors duration-state-change">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Revoke</span>
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between gap-gutter-md p-gutter-lg">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <span class="material-symbols-outlined text-on-surface-variant text-[22px] shrink-0">tablet_mac</span>
+              <div class="flex flex-col min-w-0">
+                <span data-design-text-token="body-md" class="font-body text-body-md font-medium text-on-surface truncate">iPad Mini</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Last seen 2h ago</span>
+              </div>
+            </div>
+            <button type="button" class="text-on-surface-variant hover:text-error transition-colors duration-state-change">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Revoke</span>
+            </button>
+          </div>
+
+          <button type="button" class="flex items-center justify-center gap-gutter-sm p-gutter-md text-primary hover:bg-surface-container-high transition-colors duration-state-change rounded-b-lg">
+            <span class="material-symbols-outlined text-[20px]">qr_code_scanner</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Link a new device</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Local Key Backup & Export -->
+      <section class="flex flex-col gap-gutter-sm">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider px-gutter-xs">Local Key Backup</span>
+
+        <div class="flex flex-col gap-gutter-sm p-gutter-lg rounded-lg bg-surface-container border border-outline-variant">
+          <div class="flex items-start gap-gutter-md">
+            <span class="material-symbols-outlined text-primary text-[22px] shrink-0 mt-0.5">key</span>
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="body-md" class="font-body text-body-md font-medium text-on-surface">Encrypted Local Keyfile</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant text-pretty">Keys are never stored in the cloud. Export a passphrase-locked backup to local storage.</span>
+            </div>
+          </div>
+
+          <!-- COMPONENT: button-secondary -->
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="mt-gutter-xs w-full inline-flex items-center justify-center gap-gutter-sm bg-surface-container-high text-on-surface border border-outline-variant font-label text-label-lg px-gutter-xl py-gutter-md rounded-full transition-colors duration-state-change ease-state-change hover:bg-surface-container-highest">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
+            <span data-design-text-token="label-lg">Export local key backup</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Screen & Auto-Lock Controls -->
+      <section class="flex flex-col gap-gutter-sm">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider px-gutter-xs">App Lock &amp; Screen Security</span>
+
+        <!-- Screenshot Blocking Toggle -->
+        <!-- COMPONENT: toggle-description -->
+        <label data-component-id="toggle-description" data-component-type="toggle" data-component-variant="with-description" class="flex items-center justify-between gap-gutter-lg bg-surface-container px-gutter-lg py-gutter-md rounded-md border border-outline-variant cursor-pointer">
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="body-md" class="font-body text-body-md font-medium text-on-surface">Screenshot Blocking</span>
+            <span data-design-text-token="body-sm" id="screen-block-desc" class="font-body text-body-sm text-on-surface-variant">Block screen capture and hide content in app switcher.</span>
+          </div>
+          <button type="button" role="switch" aria-checked="true" aria-describedby="screen-block-desc" class="switch-btn relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full bg-primary border border-primary transition-colors duration-state-change ease-state-change">
+            <span class="switch-thumb pointer-events-none inline-block h-5 w-5 translate-x-6 rounded-full bg-on-primary transition-transform duration-state-change ease-state-change"></span>
+          </button>
+        </label>
+
+        <!-- Auto-Lock PIN & Timeout -->
+        <div class="flex flex-col gap-gutter-md p-gutter-lg rounded-md bg-surface-container border border-outline-variant">
+          <div class="flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-primary text-[20px]">pin</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md font-medium text-on-surface">Auto-Lock PIN Timeout</span>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary">PIN Active</span>
+          </div>
+
+          <div role="radiogroup" aria-label="Auto-lock timeout" class="grid grid-cols-4 gap-gutter-xs p-gutter-xs bg-surface-container-low rounded-full border border-outline-variant">
+            <button type="button" role="radio" aria-checked="false" class="lock-opt py-gutter-xs rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-sm transition-colors duration-state-change">
+              <span data-design-text-token="label-sm">Now</span>
+            </button>
+            <button type="button" role="radio" aria-checked="true" class="lock-opt py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-sm transition-colors duration-state-change">
+              <span data-design-text-token="label-sm">1m</span>
+            </button>
+            <button type="button" role="radio" aria-checked="false" class="lock-opt py-gutter-xs rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-sm transition-colors duration-state-change">
+              <span data-design-text-token="label-sm">5m</span>
+            </button>
+            <button type="button" role="radio" aria-checked="false" class="lock-opt py-gutter-xs rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-sm transition-colors duration-state-change">
+              <span data-design-text-token="label-sm">15m</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Navigation (Shared with Chat List) -->
+    <nav aria-label="Primary navigation" class="sticky bottom-0 z-20 bg-surface-container-low border-t border-outline-variant px-gutter-xl py-gutter-sm grid grid-cols-2">
+      <a href="../chat-list/ChatList.html" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change">
+        <span class="material-symbols-outlined text-[22px]">chat_bubble</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Chats</span>
+      </a>
+      <a href="../privacy-settings/PrivacySettings.html" aria-current="page" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-primary">
+        <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;">settings</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Settings</span>
+      </a>
+    </nav>
+
+  </div>
+
+  <script>
+    (function () {
+      document.querySelectorAll('.switch-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.getAttribute('aria-checked') !== 'true';
+          btn.setAttribute('aria-checked', next ? 'true' : 'false');
+          const thumb = btn.querySelector('.switch-thumb');
+          if (next) {
+            btn.className = 'switch-btn relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full bg-primary border border-primary transition-colors duration-state-change ease-state-change';
+            thumb.className = 'switch-thumb pointer-events-none inline-block h-5 w-5 translate-x-6 rounded-full bg-on-primary transition-transform duration-state-change ease-state-change';
+          } else {
+            btn.className = 'switch-btn relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full bg-surface-container-highest border border-outline transition-colors duration-state-change ease-state-change';
+            thumb.className = 'switch-thumb pointer-events-none inline-block h-5 w-5 translate-x-1 rounded-full bg-on-surface-variant transition-transform duration-state-change ease-state-change';
+          }
+        });
+      });
+
+      const lockOpts = document.querySelectorAll('.lock-opt');
+      lockOpts.forEach((opt) => {
+        opt.addEventListener('click', () => {
+          lockOpts.forEach((o) => {
+            const active = o === opt;
+            o.setAttribute('aria-checked', active ? 'true' : 'false');
+            o.className = active
+              ? 'lock-opt py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-sm transition-colors duration-state-change'
+              : 'lock-opt py-gutter-xs rounded-full text-on-surface-variant hover:text-on-surface font-label text-label-sm transition-colors duration-state-change';
+          });
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>
