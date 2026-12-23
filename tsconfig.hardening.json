@@ -1,0 +1,18 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
+    "noUnusedLocals": true,
+    "forceConsistentCasingInFileNames": true,
+    "noEmit": true
+  },
+  "include": [
+    "src/lib/crypto/**/*.ts",
+    "src/lib/security/**/*.ts",
+    "src/lib/network/**/*.ts"
+  ],
+  "exclude": ["dist", "node_modules"]
+}

@@ -1,14 +1,21 @@
 import React, { useState } from 'react';
 import {
+  AlertTriangle,
   Check,
   CheckCircle2,
   Copy,
-  QrCode,
+  Info,
   ScanLine,
+  ShieldAlert,
   Timer,
   X,
 } from 'lucide-react';
 import type { Conversation, DisappearingTimer } from '../types/vesper';
+import { defaultCryptoProvider } from '../lib/crypto/webcrypto-adapter';
+import {
+  VODOZEMAC_PROTOCOL_ID,
+  VODOZEMAC_SECURITY_SUMMARY,
+} from '../lib/crypto/vodozemac-adapter';
 import {
   Avatar,
   QrMatrix,
@@ -16,15 +23,15 @@ import {
   ToggleSwitchRow,
   VerifiedShieldIcon,
 } from './ui/Primitives';
+import { QrScannerModal } from './QrScannerModal';
 
 type SecurityInspectorProps = {
   conversation: Conversation;
   onClose: () => void;
   onTimerChange: (conversationId: string, timer: DisappearingTimer) => void;
-  onToggleP2p: (conversationId: string, next: boolean) => void;
   onToggleBurn: (conversationId: string, next: boolean) => void;
   onToggleVerified: (conversationId: string, next: boolean) => void;
-  onNotify: (message: string) => void;
+  onNotify: (message: string, tone?: 'info' | 'error') => void;
   isMobileLayout?: boolean;
 };
 
@@ -39,19 +46,37 @@ export function SecurityInspector({
   conversation,
   onClose,
   onTimerChange,
-  onToggleP2p,
   onToggleBurn,
   onToggleVerified,
   onNotify,
   isMobileLayout = false,
 }: SecurityInspectorProps) {
   const [scannerOpen, setScannerOpen] = useState(false);
+  const [scanMismatchError, setScanMismatchError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
   const shortFingerprint = conversation.keyFingerprint
     .split(' · ')
     .slice(0, 2)
     .join(' · ');
+
+  const isRatchetActive =
+    conversation.securityTier === 'ratchet-audited-wasm' ||
+    conversation.protocolId === VODOZEMAC_PROTOCOL_ID;
+  const activeProtocolId = isRatchetActive
+    ? VODOZEMAC_PROTOCOL_ID
+    : (conversation.protocolId ?? defaultCryptoProvider.protocolId);
+  const activeSecuritySummary = isRatchetActive
+    ? VODOZEMAC_SECURITY_SUMMARY
+    : defaultCryptoProvider.securitySummary;
+
+  const expectedSafetyDigits = conversation.safetyNumber.join('');
+  const cleanFingerprintHex = (
+    conversation.ratchetPeerIdentity?.fingerprint ?? conversation.keyFingerprint
+  )
+    .replace(/[^A-Fa-f0-9]/g, '')
+    .toUpperCase();
+  const qrPayload = `vesper:verify:v1:${activeProtocolId}:${cleanFingerprintHex}:${expectedSafetyDigits}`;
 
   const handleCopySafetyNumber = async () => {
     const joined = conversation.safetyNumber.join(' ');
@@ -61,14 +86,41 @@ export function SecurityInspector({
       onNotify('60-digit safety number copied');
       window.setTimeout(() => setCopied(false), 1800);
     } catch {
-      onNotify('Copy unavailable in this browser context');
+      onNotify('Copy unavailable in this browser context', 'error');
     }
   };
 
-  const handleSimulateScanMatch = () => {
+  const handleQrDecoded = (decoded: string) => {
     setScannerOpen(false);
-    onToggleVerified(conversation.id, true);
-    onNotify(`Verified session key for ${conversation.name}`);
+    setScanMismatchError(null);
+    const trimmed = decoded.trim();
+
+    // Expected format: vesper:verify:v1:<protocolId>:<fingerprintHex>:<60digitSafetyNumber>
+    if (trimmed.startsWith('vesper:verify:v1:')) {
+      const parts = trimmed.split(':');
+      const scannedSafety = parts[parts.length - 1] ?? '';
+      if (scannedSafety === expectedSafetyDigits) {
+        onToggleVerified(conversation.id, true);
+        onNotify(`Cryptographic safety number matched for ${conversation.name}`);
+        return;
+      }
+      const errMsg = `QR safety number mismatch for ${conversation.name}. Do not trust this key until verified in person.`;
+      setScanMismatchError(errMsg);
+      onNotify(errMsg, 'error');
+      return;
+    }
+
+    // Fallback: raw 60-digit safety number match
+    const digitsOnly = trimmed.replace(/\s+/g, '');
+    if (digitsOnly === expectedSafetyDigits) {
+      onToggleVerified(conversation.id, true);
+      onNotify(`60-digit safety number matched for ${conversation.name}`);
+      return;
+    }
+
+    const errMsg = 'Scanned QR code does not match this contact’s safety number.';
+    setScanMismatchError(errMsg);
+    onNotify(errMsg, 'error');
   };
 
   return (
@@ -98,7 +150,9 @@ export function SecurityInspector({
           )}
           <h2
             className={`font-headline font-semibold text-on-surface truncate ${
-              isMobileLayout ? 'text-[20px] leading-[26px]' : 'font-title text-[16px] leading-[22px]'
+              isMobileLayout
+                ? 'text-[20px] leading-[26px]'
+                : 'font-title text-[16px] leading-[22px]'
             }`}
           >
             {isMobileLayout ? 'Verify Safety Number' : 'Session Security'}
@@ -126,6 +180,54 @@ export function SecurityInspector({
 
       {/* Body */}
       <div className="flex-1 overflow-y-auto px-4 py-4 flex flex-col gap-5">
+        {/* High-Contrast Key Changed / Unverified Peer Warning Banner */}
+        {conversation.keyChangedWarning ? (
+          <section
+            role="alert"
+            className="flex flex-col gap-2 p-3.5 rounded-lg bg-error/15 border border-error/60"
+          >
+            <div className="flex items-center gap-2 text-error">
+              <ShieldAlert className="w-4 h-4 shrink-0" />
+              <span className="font-label text-[13px] font-semibold">
+                Peer Identity Key Changed
+              </span>
+            </div>
+            <p className="font-body text-[12px] leading-[17px] text-on-surface text-pretty">
+              {conversation.keyChangedWarning.reason} Sending is blocked until you compare the new 60-digit safety number or scan their QR code.
+            </p>
+            <div className="flex flex-col gap-1 p-2 rounded-md bg-surface/70 border border-error/30 font-mono text-[11px]">
+              <span className="text-on-surface-variant">
+                Old: {conversation.keyChangedWarning.previousFingerprint}
+              </span>
+              <span className="text-error font-semibold">
+                New: {conversation.keyChangedWarning.newFingerprint}
+              </span>
+            </div>
+          </section>
+        ) : !conversation.verified ? (
+          <section className="flex items-start gap-2.5 p-3 rounded-lg bg-warning/10 border border-warning/40">
+            <ShieldAlert className="w-4 h-4 text-warning shrink-0 mt-0.5" />
+            <div className="flex flex-col gap-0.5">
+              <span className="font-label text-[12px] font-semibold text-warning">
+                Unverified Peer Key
+              </span>
+              <span className="font-body text-[12px] leading-[16px] text-on-surface-variant">
+                Scan {conversation.name}’s QR code or verify the 60-digit safety number out-of-band.
+              </span>
+            </div>
+          </section>
+        ) : null}
+
+        {scanMismatchError && (
+          <section
+            role="alert"
+            className="flex items-start gap-2 p-3 rounded-lg bg-error/15 border border-error/60 text-error"
+          >
+            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+            <span className="font-body text-[12px] leading-[17px]">{scanMismatchError}</span>
+          </section>
+        )}
+
         {/* Contact summary card (mobile layout) */}
         {isMobileLayout && (
           <section className="flex items-center gap-3 p-3 rounded-lg bg-surface-container border border-outline-variant">
@@ -147,65 +249,84 @@ export function SecurityInspector({
           </section>
         )}
 
-        {/* Verification QR Code / Scanner */}
+        {/* Honest Active Protocol & Security Tier Disclosure */}
+        <section className="flex flex-col gap-1.5 p-3.5 rounded-lg bg-surface-container border border-outline-variant">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <Info className="w-4 h-4 text-primary shrink-0" />
+              <span className="font-label text-[13px] font-semibold text-on-surface truncate">
+                Active Cipher Engine
+              </span>
+            </div>
+            <span
+              className={`font-label text-[11px] font-semibold shrink-0 ${
+                isRatchetActive
+                  ? 'text-success'
+                  : conversation.isDemo
+                    ? 'text-warning'
+                    : 'text-primary'
+              }`}
+            >
+              {isRatchetActive
+                ? 'vodozemac WASM'
+                : conversation.isDemo
+                  ? 'Local Demo'
+                  : 'Static Key'}
+            </span>
+          </div>
+          <span className="font-mono text-[11px] text-primary break-all">
+            {activeProtocolId}
+          </span>
+          <p className="font-body text-[12px] leading-[17px] text-on-surface-variant text-pretty">
+            {activeSecuritySummary}
+          </p>
+          {conversation.ratchetPeerIdentity && (
+            <div className="mt-1 pt-1.5 border-t border-outline-variant/60 flex flex-col gap-0.5 font-mono text-[11px] text-on-surface-variant">
+              <span className="truncate">
+                Curve25519: {conversation.ratchetPeerIdentity.curve25519Key.slice(0, 20)}…
+              </span>
+              {conversation.ratchetPeerIdentity.ed25519Key && (
+                <span className="truncate">
+                  Ed25519: {conversation.ratchetPeerIdentity.ed25519Key.slice(0, 20)}…
+                </span>
+              )}
+            </div>
+          )}
+        </section>
+
+        {/* Verification QR Code & Optional Real QR Scanner */}
         <section className="flex flex-col items-center gap-3.5 p-4 rounded-lg bg-surface-container border border-outline-variant">
           <div className="w-full flex items-center justify-between gap-2">
-            <span className="font-label text-[14px] font-semibold text-on-surface">
-              {isMobileLayout ? 'Session QR Code' : 'Verification QR'}
-            </span>
-            {isMobileLayout ? (
-              <button
-                type="button"
-                onClick={() => setScannerOpen((v) => !v)}
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-high border border-outline-variant text-on-surface hover:bg-surface-container-highest transition-colors font-label text-[12px] font-medium whitespace-nowrap"
-              >
-                {scannerOpen ? (
-                  <>
-                    <QrCode className="w-3.5 h-3.5 text-primary" />
-                    <span>Show QR</span>
-                  </>
-                ) : (
-                  <>
-                    <ScanLine className="w-3.5 h-3.5 text-primary" />
-                    <span>Open scanner</span>
-                  </>
-                )}
-              </button>
-            ) : (
-              <span className="font-mono text-[12px] text-primary tabular-nums">
+            <div className="flex flex-col min-w-0">
+              <span className="font-label text-[14px] font-semibold text-on-surface">
+                {isMobileLayout ? 'Session QR Code' : 'Verification QR'}
+              </span>
+              <span className="font-mono text-[11px] text-primary tabular-nums truncate">
                 {shortFingerprint}
               </span>
-            )}
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setScanMismatchError(null);
+                setScannerOpen(true);
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-high border border-outline-variant text-on-surface hover:border-primary hover:bg-surface-container-highest transition-colors font-label text-[12px] font-medium whitespace-nowrap shrink-0"
+            >
+              <ScanLine className="w-3.5 h-3.5 text-primary" />
+              <span>Scan QR</span>
+            </button>
           </div>
 
-          {scannerOpen ? (
-            <div className="relative w-[164px] h-[164px] rounded-lg bg-surface border border-primary/60 overflow-hidden flex flex-col items-center justify-center p-3 gap-2">
-              <div className="absolute inset-x-3 top-3 h-0.5 bg-primary shadow-[0_0_8px_rgba(181,137,82,0.8)] animate-vesper-scan" />
-              <ScanLine className="w-7 h-7 text-primary/80" />
-              <span className="font-body text-[12px] text-on-surface-variant text-center">
-                Align contact’s QR code inside frame
-              </span>
-              <button
-                type="button"
-                onClick={handleSimulateScanMatch}
-                className="mt-1 px-3 py-1 rounded-full bg-primary text-on-primary font-label text-[12px] font-semibold hover:opacity-90 transition-opacity"
-              >
-                Confirm Match
-              </button>
-            </div>
-          ) : (
-            <QrMatrix
-              seed={`${conversation.id}:${conversation.keyFingerprint}`}
-              size={isMobileLayout ? 144 : 112}
-              label={`Safety number QR code for ${conversation.name}`}
-            />
-          )}
+          <QrMatrix
+            seed={qrPayload}
+            size={isMobileLayout ? 156 : 136}
+            label={`Scannable safety number QR code for ${conversation.name}`}
+          />
 
-          {isMobileLayout && !scannerOpen && (
-            <p className="font-body text-[13px] leading-[18px] text-on-surface-variant text-center text-pretty">
-              Scan {conversation.name}’s code in person or compare the 60-digit safety number below out-of-band.
-            </p>
-          )}
+          <p className="font-body text-[12px] leading-[17px] text-on-surface-variant text-center text-pretty">
+            Scan {conversation.name}’s code in person or compare the SHA-256 60-digit safety number below out-of-band.
+          </p>
         </section>
 
         {/* 60-Digit Safety Number Grid */}
@@ -238,7 +359,9 @@ export function SecurityInspector({
               <span
                 key={idx}
                 className={`font-mono text-on-surface tabular-nums ${
-                  isMobileLayout ? 'text-[15px] leading-[22px] tracking-[0.8px] font-medium' : 'text-[12px] leading-[18px] tracking-[0.4px]'
+                  isMobileLayout
+                    ? 'text-[15px] leading-[22px] tracking-[0.8px] font-medium'
+                    : 'text-[12px] leading-[18px] tracking-[0.4px]'
                 }`}
               >
                 {block}
@@ -274,19 +397,9 @@ export function SecurityInspector({
         {/* Session Toggles */}
         <section className="flex flex-col gap-2">
           <ToggleSwitchRow
-            id="inspector-p2p"
-            label="P2P Direct Mode"
-            description="Bypass relay servers."
-            checked={conversation.p2pDirect}
-            onChange={(next) => {
-              onToggleP2p(conversation.id, next);
-              onNotify(next ? 'P2P direct mode enabled' : 'Routing via encrypted relay');
-            }}
-          />
-          <ToggleSwitchRow
             id="inspector-burn"
             label="Burn After Reading"
-            description="Purge immediately on read."
+            description="Allow immediate manual purge of messages and encrypted media chunks."
             checked={conversation.burnAfterReading}
             onChange={(next) => {
               onToggleBurn(conversation.id, next);
@@ -302,6 +415,7 @@ export function SecurityInspector({
           type="button"
           onClick={() => {
             const next = !conversation.verified;
+            setScanMismatchError(null);
             onToggleVerified(conversation.id, next);
             onNotify(
               next
@@ -310,15 +424,32 @@ export function SecurityInspector({
             );
           }}
           className={`w-full inline-flex items-center justify-center gap-2 font-label text-[14px] font-semibold px-6 py-2.5 rounded-full transition-all duration-100 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
-            conversation.verified
-              ? 'bg-primary-container border border-primary text-on-primary-container hover:opacity-90'
-              : 'bg-primary text-on-primary hover:opacity-90'
+            conversation.keyChangedWarning
+              ? 'bg-error text-on-primary hover:opacity-90'
+              : conversation.verified
+                ? 'bg-primary-container border border-primary text-on-primary-container hover:opacity-90'
+                : 'bg-primary text-on-primary hover:opacity-90'
           }`}
         >
           <CheckCircle2 className="w-[18px] h-[18px]" />
-          <span>{conversation.verified ? 'Session verified' : 'Mark as verified'}</span>
+          <span>
+            {conversation.keyChangedWarning
+              ? 'Confirm New Key & Mark Verified'
+              : conversation.verified
+                ? 'Session verified'
+                : 'Mark as verified'}
+          </span>
         </button>
       </footer>
+
+      {scannerOpen && (
+        <QrScannerModal
+          title={`Verify ${conversation.name}`}
+          description={`Scan ${conversation.name}’s Vesper safety number QR code to verify exact key match.`}
+          onScan={handleQrDecoded}
+          onClose={() => setScannerOpen(false)}
+        />
+      )}
     </aside>
   );
 }

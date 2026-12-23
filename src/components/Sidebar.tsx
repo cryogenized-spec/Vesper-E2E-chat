@@ -1,6 +1,7 @@
 import React, { useMemo, useRef, useEffect } from 'react';
 import {
   CheckCheck,
+  Database,
   Lock,
   MessageSquare,
   Mic,
@@ -11,7 +12,7 @@ import {
   SquarePen,
   X,
 } from 'lucide-react';
-import type { Conversation, UserIdentity } from '../types/vesper';
+import type { Conversation, TransportMode, UserIdentity } from '../types/vesper';
 import { formatDuration } from '../utils/crypto';
 import { Avatar, BrandShieldIcon, VerifiedShieldIcon } from './ui/Primitives';
 
@@ -29,14 +30,22 @@ type SidebarProps = {
   onOpenNewChat: () => void;
   onOpenSettings: () => void;
   onLockApp: () => void;
+  onLoadDemoWorkspace?: () => void;
+  transportMode?: TransportMode;
+  queuedCount?: number;
   isMobileLayout?: boolean;
   searchInputRef?: React.RefObject<HTMLInputElement | null>;
 };
 
-function getLastMessagePreview(conv: Conversation): { text: string; isVoice: boolean; isMe: boolean; status?: string } {
+function getLastMessagePreview(
+  conv: Conversation
+): { text: string; isVoice: boolean; isMe: boolean; status?: string; isError?: boolean } {
   const last = conv.messages[conv.messages.length - 1];
   if (!last) {
     return { text: 'No messages yet', isVoice: false, isMe: false };
+  }
+  if (last.decryptionError) {
+    return { text: 'Decryption failed', isVoice: false, isMe: last.sender === 'me', isError: true };
   }
   if (last.kind === 'voice') {
     return {
@@ -75,11 +84,31 @@ export function Sidebar({
   onOpenNewChat,
   onOpenSettings,
   onLockApp,
+  onLoadDemoWorkspace,
+  transportMode = 'local-only',
+  queuedCount = 0,
   isMobileLayout = false,
   searchInputRef,
 }: SidebarProps) {
   const localRef = useRef<HTMLInputElement | null>(null);
   const inputRef = searchInputRef ?? localRef;
+
+  const transportBadge =
+    transportMode === 'direct-ws'
+      ? { dot: 'bg-success', text: 'Direct WS', tone: 'text-success' }
+      : transportMode === 'polling'
+        ? { dot: 'bg-primary', text: queuedCount > 0 ? `Polling · ${queuedCount} queued` : 'Polling', tone: 'text-primary' }
+        : transportMode === 'offline'
+          ? {
+              dot: 'bg-warning',
+              text: queuedCount > 0 ? `Offline · ${queuedCount} queued` : 'Offline · queued',
+              tone: 'text-warning',
+            }
+          : {
+              dot: 'bg-outline',
+              text: queuedCount > 0 ? `Local · ${queuedCount} queued` : 'Local Vault',
+              tone: 'text-on-surface-variant',
+            };
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -134,7 +163,7 @@ export function Sidebar({
           accent={conv.accent}
           isGroup={conv.category === 'groups'}
           groupIcon={conv.groupIcon}
-          online={conv.online && conv.category !== 'groups'}
+          online={conv.online && conv.category !== 'groups' && !conv.isDemo}
           selected={selected}
           onlineBorderClass={
             selected || (isMobileLayout && conv.pinned)
@@ -160,7 +189,15 @@ export function Sidebar({
                   <Lock className="w-3.5 h-3.5 text-primary shrink-0" aria-label="Encrypted" />
                 )
               ) : (
-                <Lock className="w-3.5 h-3.5 text-on-surface-variant shrink-0" aria-label="Unverified encryption" />
+                <Lock
+                  className="w-3.5 h-3.5 text-on-surface-variant shrink-0"
+                  aria-label="Unverified encryption"
+                />
+              )}
+              {conv.isDemo && (
+                <span className="font-label text-[11px] font-medium text-on-surface-variant shrink-0">
+                  · Demo
+                </span>
               )}
             </div>
 
@@ -185,9 +222,11 @@ export function Sidebar({
               )}
               <span
                 className={`font-body text-[13px] leading-[18px] truncate ${
-                  preview.isVoice || (selected && preview.text)
-                    ? 'text-on-surface'
-                    : 'text-on-surface-variant'
+                  preview.isError
+                    ? 'text-error'
+                    : preview.isVoice || (selected && preview.text)
+                      ? 'text-on-surface'
+                      : 'text-on-surface-variant'
                 }`}
               >
                 {preview.text}
@@ -210,7 +249,9 @@ export function Sidebar({
   return (
     <aside
       className={`${
-        isMobileLayout ? 'min-h-screen w-full' : 'h-screen sticky top-0 border-r border-outline-variant'
+        isMobileLayout
+          ? 'min-h-screen w-full'
+          : 'h-screen sticky top-0 border-r border-outline-variant'
       } flex flex-col bg-surface-container-low`}
     >
       {/* Header */}
@@ -220,15 +261,25 @@ export function Sidebar({
         } border-b border-outline-variant flex flex-col gap-3 shrink-0`}
       >
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 min-w-0">
             <BrandShieldIcon className="w-[22px] h-[22px] text-primary shrink-0" />
-            <h1
-              className={`font-headline font-semibold text-on-surface whitespace-nowrap ${
-                isMobileLayout ? 'text-[28px] leading-[34px] tracking-[-0.4px]' : 'text-[20px] leading-[26px] tracking-[-0.2px]'
-              }`}
-            >
-              Vesper
-            </h1>
+            <div className="flex flex-col min-w-0">
+              <h1
+                className={`font-headline font-semibold text-on-surface whitespace-nowrap ${
+                  isMobileLayout
+                    ? 'text-[28px] leading-[32px] tracking-[-0.4px]'
+                    : 'text-[20px] leading-[24px] tracking-[-0.2px]'
+                }`}
+              >
+                Vesper
+              </h1>
+              <span
+                className={`inline-flex items-center gap-1.5 font-label text-[11px] font-medium ${transportBadge.tone} truncate`}
+              >
+                <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${transportBadge.dot}`} />
+                <span className="truncate">{transportBadge.text}</span>
+              </span>
+            </div>
           </div>
 
           {isMobileLayout ? (
@@ -266,7 +317,9 @@ export function Sidebar({
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             aria-label="Search encrypted chats"
-            placeholder={isMobileLayout ? 'Search chats, contacts, or keys...' : 'Search chats or keys...'}
+            placeholder={
+              isMobileLayout ? 'Search chats, contacts, or keys...' : 'Search chats or keys...'
+            }
             className="w-full bg-transparent border-none p-0 font-body text-[13px] text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-0"
           />
           {searchQuery && (
@@ -283,11 +336,13 @@ export function Sidebar({
 
         {/* Filter Tabs */}
         <div role="tablist" aria-label="Conversation filters" className="flex items-center gap-1.5">
-          {([
-            { id: 'all', label: 'All' },
-            { id: 'encrypted', label: 'Encrypted' },
-            { id: 'groups', label: 'Groups' },
-          ] as Array<{ id: FilterTab; label: string }>).map((tab) => {
+          {(
+            [
+              { id: 'all', label: 'All' },
+              { id: 'encrypted', label: 'Encrypted' },
+              { id: 'groups', label: 'Groups' },
+            ] as Array<{ id: FilterTab; label: string }>
+          ).map((tab) => {
             const active = filter === tab.id;
             return (
               <button
@@ -315,7 +370,38 @@ export function Sidebar({
           isMobileLayout ? 'pb-28 bg-surface' : ''
         }`}
       >
-        {filtered.length === 0 ? (
+        {conversations.length === 0 ? (
+          <div className="flex-1 flex flex-col items-center justify-center text-center px-5 py-12 gap-3">
+            <div className="w-11 h-11 rounded-full bg-primary-container/70 border border-primary/50 flex items-center justify-center text-primary">
+              <Lock className="w-5 h-5" />
+            </div>
+            <p className="font-label text-[14px] font-semibold text-on-surface">
+              Encrypted vault is empty
+            </p>
+            <p className="font-body text-[13px] text-on-surface-variant text-pretty">
+              Start a new secret chat with a fragment-only invite link, or load local demo threads.
+            </p>
+            <div className="flex flex-col gap-2 w-full max-w-[220px] mt-1">
+              <button
+                type="button"
+                onClick={onOpenNewChat}
+                className="w-full px-4 py-2 rounded-full bg-primary text-on-primary font-label text-[12px] font-semibold hover:opacity-90 transition-opacity"
+              >
+                New secret chat
+              </button>
+              {onLoadDemoWorkspace && (
+                <button
+                  type="button"
+                  onClick={onLoadDemoWorkspace}
+                  className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-surface-container-high border border-outline-variant text-on-surface font-label text-[12px] font-medium hover:bg-surface-container-highest transition-colors"
+                >
+                  <Database className="w-3.5 h-3.5 text-primary" />
+                  <span>Load demo workspace</span>
+                </button>
+              )}
+            </div>
+          </div>
+        ) : filtered.length === 0 ? (
           <div className="flex-1 flex flex-col items-center justify-center text-center px-6 py-12 gap-3">
             <div className="w-11 h-11 rounded-full bg-surface-container border border-outline-variant flex items-center justify-center text-on-surface-variant">
               <Search className="w-5 h-5" />
@@ -348,7 +434,7 @@ export function Sidebar({
                     Pinned
                   </span>
                   <span className="font-label text-[12px] font-medium text-primary">
-                    {isMobileLayout ? 'E2EE Active' : 'E2EE'}
+                    {isMobileLayout ? 'Static E2EE' : 'E2EE'}
                   </span>
                 </div>
                 {pinned.map(renderRow)}

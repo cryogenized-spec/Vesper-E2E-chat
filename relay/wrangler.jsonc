@@ -1,0 +1,45 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "vesper-relay-staging",
+  "main": "src/index.mjs",
+  "compatibility_date": "2026-03-01",
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "VESPER_RELAY_ROOMS",
+        "class_name": "VesperRelayRoom"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "VesperRelayRoom"
+      ]
+    }
+  ],
+  "vars": {
+    // Strictly separated origins: APP_ORIGIN has full route access; GUEST_ORIGIN is restricted to guest/thread routes.
+    "APP_ORIGIN": "https://app.vesper.example",
+    "GUEST_ORIGIN": "https://guest.vesper.example",
+    // Optional capabilities remain off by default until explicitly enabled per environment.
+    "ACCOUNT_REGISTRATION_ENABLED": "false",
+    "PUSH_ENABLED": "false",
+    "MEDIA_R2_ENABLED": "false",
+    "TYPING_INDICATORS_ENABLED": "true",
+    "MEDIA_TTL_SECONDS": "86400"
+  }
+  // Optional R2 bucket binding (uncomment when MEDIA_R2_ENABLED="true"):
+  // "r2_buckets": [
+  //   {
+  //     "binding": "VESPER_MEDIA_R2",
+  //     "bucket_name": "vesper-media-staging"
+  //   }
+  // ]
+  // Required Cloudflare Worker secrets (set via `wrangler secret put`, NEVER commit):
+  // - SESSION_TOKEN_SECRET (32+ byte random secret for HMAC-SHA256 bearer tokens)
+  // - VAPID_PUBLIC_KEY     (only when PUSH_ENABLED="true")
+  // - VAPID_PRIVATE_KEY    (PKCS#8 or JWK ECDSA P-256 private key, only when PUSH_ENABLED="true")
+  // - VAPID_SUBJECT        (mailto: or https:// URI, only when PUSH_ENABLED="true")
+}

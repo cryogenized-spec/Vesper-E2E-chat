@@ -1,41 +1,114 @@
-import type { VesperState } from '../types/vesper';
-
-const now = Date.now();
-const min = 60 * 1000;
+import type {
+  Contact,
+  Conversation,
+  LinkedDevice,
+  SecuritySettings,
+  UserIdentity,
+  VesperState,
+} from '../types/vesper';
+import {
+  computeSafetyNumber,
+  STATIC_PROTOCOL_ID,
+  STATIC_SECURITY_TIER,
+} from '../lib/crypto/webcrypto-adapter';
+import { DEFAULT_KDF_ITERATIONS } from '../lib/crypto/worker-core';
 
 export const DEFAULT_WAVEFORM = [12, 20, 28, 16, 24, 32, 20, 12, 24, 16, 28, 20, 12, 24, 16, 8];
 
-export const INITIAL_VESPER_STATE: VesperState = {
-  identity: {
+export function createEmptyWorkspaceState(
+  deviceFingerprint: string,
+  deviceId: string,
+  kdfIterations: number = DEFAULT_KDF_ITERATIONS
+): VesperState {
+  const identity: UserIdentity = {
     name: 'Alex K.',
     handle: '@alex.k',
     initials: 'AK',
-    keyFingerprint: '7A2C · 90E4 · 11B8 · 5F02',
-  },
-  activeConversationId: 'mara-vance',
-  conversations: [
+    keyFingerprint: deviceFingerprint,
+    deviceId,
+  };
+
+  const devices: LinkedDevice[] = [
     {
-      id: 'mara-vance',
+      id: deviceId,
+      name: 'This Browser Session',
+      kind: 'laptop',
+      statusText: 'Active now · Non-extractable ECDSA P-256',
+      isCurrent: true,
+      revoked: false,
+      lastSeen: 'Active now',
+      fingerprint: deviceFingerprint,
+    },
+  ];
+
+  const settings: SecuritySettings = {
+    screenshotBlocking: true,
+    autoLockTimeout: '5m',
+    uiPinEnabled: false,
+    kdfIterations,
+  };
+
+  return {
+    identity,
+    conversations: [],
+    contacts: [],
+    devices,
+    settings,
+    activeConversationId: '',
+  };
+}
+
+/**
+ * Build clearly marked local demo workspace data using the real device identity fingerprint
+ * so every 60-digit safety number is genuinely derived via SHA-256 from both fingerprints.
+ */
+export async function buildDemoWorkspaceState(
+  deviceFingerprint: string,
+  deviceId: string,
+  kdfIterations: number = DEFAULT_KDF_ITERATIONS
+): Promise<VesperState> {
+  const now = Date.now();
+  const min = 60 * 1000;
+
+  const base = createEmptyWorkspaceState(deviceFingerprint, deviceId, kdfIterations);
+
+  const fpMara = '4F9A · 88C1 · 2E04 · 9D3B';
+  const fpSoren = '9C12 · 04E7 · 7B51 · A30F';
+  const fpSignal = '2A7D · 66F0 · 4E19 · B83C';
+  const fpKaelen = '1D88 · 53F2 · C619 · 40AE';
+  const fpNadia = 'E702 · 31BA · 89D4 · 6F12';
+  const fpAudit = '5B11 · C4E2 · 0F7A · 339D';
+
+  const [snMara, snSoren, snSignal, snKaelen, snNadia, snAudit] = await Promise.all([
+    computeSafetyNumber(deviceFingerprint, fpMara),
+    computeSafetyNumber(deviceFingerprint, fpSoren),
+    computeSafetyNumber(deviceFingerprint, fpSignal),
+    computeSafetyNumber(deviceFingerprint, fpKaelen),
+    computeSafetyNumber(deviceFingerprint, fpNadia),
+    computeSafetyNumber(deviceFingerprint, fpAudit),
+  ]);
+
+  const conversations: Conversation[] = [
+    {
+      id: 'demo-mara-vance',
       name: 'Mara Vance',
       initials: 'MV',
       category: 'encrypted',
       pinned: true,
       verified: true,
       online: true,
-      statusLabel: 'Online · P2P Direct',
+      statusLabel: 'Local Demo · Static Key',
       unreadCount: 0,
       lastTimestamp: '14:18',
-      keyFingerprint: '4F9A · 88C1 · 2E04 · 9D3B',
-      safetyNumber: [
-        '48192', '73014', '66281',
-        '90452', '11738', '59204',
-        '83176', '20495', '77120',
-        '38461', '92510', '64837',
-      ],
+      keyFingerprint: fpMara,
+      safetyNumber: snMara,
       disappearingTimer: '1h',
-      p2pDirect: true,
+      p2pDirect: false,
       burnAfterReading: false,
       accent: true,
+      isDemo: true,
+      protocolId: STATIC_PROTOCOL_ID,
+      securityTier: STATIC_SECURITY_TIER,
       messages: [
         {
           id: 'mv-1',
@@ -75,26 +148,24 @@ export const INITIAL_VESPER_STATE: VesperState = {
       ],
     },
     {
-      id: 'soren-lindqvist',
+      id: 'demo-soren-lindqvist',
       name: 'Soren Lindqvist',
       initials: 'SL',
       category: 'encrypted',
       pinned: true,
       verified: true,
       online: true,
-      statusLabel: 'Online · Relay Verified',
+      statusLabel: 'Local Demo · Static Key',
       unreadCount: 2,
       lastTimestamp: '14:22',
-      keyFingerprint: '9C12 · 04E7 · 7B51 · A30F',
-      safetyNumber: [
-        '61409', '88231', '04917',
-        '55382', '29104', '74863',
-        '10945', '38721', '96014',
-        '42588', '71309', '80246',
-      ],
+      keyFingerprint: fpSoren,
+      safetyNumber: snSoren,
       disappearingTimer: '24h',
       p2pDirect: false,
       burnAfterReading: false,
+      isDemo: true,
+      protocolId: STATIC_PROTOCOL_ID,
+      securityTier: STATIC_SECURITY_TIER,
       messages: [
         {
           id: 'sl-1',
@@ -124,7 +195,7 @@ export const INITIAL_VESPER_STATE: VesperState = {
       ],
     },
     {
-      id: 'signal-core-ops',
+      id: 'demo-signal-core-ops',
       name: 'Signal Core Ops',
       initials: 'SC',
       category: 'groups',
@@ -132,19 +203,17 @@ export const INITIAL_VESPER_STATE: VesperState = {
       pinned: false,
       verified: true,
       online: true,
-      statusLabel: '5 members · Group E2EE',
+      statusLabel: 'Local Demo · 5 members',
       unreadCount: 5,
       lastTimestamp: '13:45',
-      keyFingerprint: '2A7D · 66F0 · 4E19 · B83C',
-      safetyNumber: [
-        '33018', '91472', '50284',
-        '67123', '84950', '12764',
-        '45890', '78321', '26415',
-        '90377', '54108', '69234',
-      ],
+      keyFingerprint: fpSignal,
+      safetyNumber: snSignal,
       disappearingTimer: '24h',
       p2pDirect: false,
       burnAfterReading: false,
+      isDemo: true,
+      protocolId: STATIC_PROTOCOL_ID,
+      securityTier: STATIC_SECURITY_TIER,
       messages: [
         {
           id: 'sc-1',
@@ -176,26 +245,24 @@ export const INITIAL_VESPER_STATE: VesperState = {
       ],
     },
     {
-      id: 'kaelen-cho',
+      id: 'demo-kaelen-cho',
       name: 'Kaelen Cho',
       initials: 'KC',
       category: 'encrypted',
       pinned: false,
       verified: true,
       online: false,
-      statusLabel: 'Last seen 1h ago',
+      statusLabel: 'Local Demo · Static Key',
       unreadCount: 0,
       lastTimestamp: '11:04',
-      keyFingerprint: '1D88 · 53F2 · C619 · 40AE',
-      safetyNumber: [
-        '19284', '47561', '83920',
-        '64012', '31845', '97230',
-        '52678', '10493', '86521',
-        '43907', '78154', '20689',
-      ],
+      keyFingerprint: fpKaelen,
+      safetyNumber: snKaelen,
       disappearingTimer: 'off',
-      p2pDirect: true,
+      p2pDirect: false,
       burnAfterReading: false,
+      isDemo: true,
+      protocolId: STATIC_PROTOCOL_ID,
+      securityTier: STATIC_SECURITY_TIER,
       messages: [
         {
           id: 'kc-1',
@@ -219,39 +286,37 @@ export const INITIAL_VESPER_STATE: VesperState = {
       ],
     },
     {
-      id: 'nadia-rostova',
+      id: 'demo-nadia-rostova',
       name: 'Nadia Rostova',
       initials: 'NR',
       category: 'encrypted',
       pinned: false,
       verified: false,
       online: false,
-      statusLabel: 'Encrypted · Unverified',
+      statusLabel: 'Local Demo · Unverified',
       unreadCount: 0,
       lastTimestamp: 'Yesterday',
-      keyFingerprint: 'E702 · 31BA · 89D4 · 6F12',
-      safetyNumber: [
-        '77410', '28395', '61048',
-        '93527', '40812', '15694',
-        '82301', '54769', '39280',
-        '68143', '02957', '46821',
-      ],
+      keyFingerprint: fpNadia,
+      safetyNumber: snNadia,
       disappearingTimer: '5m',
       p2pDirect: false,
       burnAfterReading: false,
+      isDemo: true,
+      protocolId: STATIC_PROTOCOL_ID,
+      securityTier: STATIC_SECURITY_TIER,
       messages: [
         {
           id: 'nr-1',
           sender: 'them',
           kind: 'text',
-          text: 'Switch to P2P direct mode tonight.',
+          text: 'Verify the safety number before sharing build credentials.',
           timestamp: '21:14',
           createdAt: now - 18 * 60 * min,
         },
       ],
     },
     {
-      id: 'zero-trust-audit',
+      id: 'demo-zero-trust-audit',
       name: 'Zero-Trust Audit',
       initials: 'ZT',
       category: 'groups',
@@ -259,19 +324,17 @@ export const INITIAL_VESPER_STATE: VesperState = {
       pinned: false,
       verified: true,
       online: false,
-      statusLabel: '3 nodes · Archive Group',
+      statusLabel: 'Local Demo · Archive Group',
       unreadCount: 0,
       lastTimestamp: 'Tue',
-      keyFingerprint: '5B11 · C4E2 · 0F7A · 339D',
-      safetyNumber: [
-        '80412', '17359', '62904',
-        '34871', '95126', '48037',
-        '71265', '29840', '56318',
-        '09472', '83615', '41790',
-      ],
+      keyFingerprint: fpAudit,
+      safetyNumber: snAudit,
       disappearingTimer: 'off',
       p2pDirect: false,
       burnAfterReading: false,
+      isDemo: true,
+      protocolId: STATIC_PROTOCOL_ID,
+      securityTier: STATIC_SECURITY_TIER,
       messages: [
         {
           id: 'zt-1',
@@ -284,86 +347,66 @@ export const INITIAL_VESPER_STATE: VesperState = {
         },
       ],
     },
-  ],
-  contacts: [
+  ];
+
+  const contacts: Contact[] = [
     {
-      id: 'c-mara',
+      id: 'demo-c-mara',
       name: 'Mara Vance',
       initials: 'MV',
       verified: true,
-      keyFingerprint: '4F9A · 88C1 · 2E04 · 9D3B',
-      safetyNumber: [
-        '48192', '73014', '66281',
-        '90452', '11738', '59204',
-        '83176', '20495', '77120',
-        '38461', '92510', '64837',
-      ],
+      keyFingerprint: fpMara,
+      safetyNumber: snMara,
       accent: true,
+      isDemo: true,
     },
     {
-      id: 'c-soren',
+      id: 'demo-c-soren',
       name: 'Soren Lindqvist',
       initials: 'SL',
       verified: true,
-      keyFingerprint: '9C12 · 04E7 · 7B51 · A30F',
-      safetyNumber: [
-        '61409', '88231', '04917',
-        '55382', '29104', '74863',
-        '10945', '38721', '96014',
-        '42588', '71309', '80246',
-      ],
+      keyFingerprint: fpSoren,
+      safetyNumber: snSoren,
+      isDemo: true,
     },
     {
-      id: 'c-kaelen',
+      id: 'demo-c-kaelen',
       name: 'Kaelen Cho',
       initials: 'KC',
       verified: true,
-      keyFingerprint: '1D88 · 53F2 · C619 · 40AE',
-      safetyNumber: [
-        '19284', '47561', '83920',
-        '64012', '31845', '97230',
-        '52678', '10493', '86521',
-        '43907', '78154', '20689',
-      ],
+      keyFingerprint: fpKaelen,
+      safetyNumber: snKaelen,
+      isDemo: true,
     },
     {
-      id: 'c-nadia',
+      id: 'demo-c-nadia',
       name: 'Nadia Rostova',
       initials: 'NR',
       verified: false,
-      keyFingerprint: 'E702 · 31BA · 89D4 · 6F12',
-      safetyNumber: [
-        '77410', '28395', '61048',
-        '93527', '40812', '15694',
-        '82301', '54769', '39280',
-        '68143', '02957', '46821',
-      ],
+      keyFingerprint: fpNadia,
+      safetyNumber: snNadia,
+      isDemo: true,
     },
-  ],
-  devices: [
+  ];
+
+  const devices: LinkedDevice[] = [
+    ...base.devices,
     {
-      id: 'dev-macbook',
-      name: 'MacBook Pro 14',
-      kind: 'laptop',
-      statusText: 'Active now · Current session',
-      isCurrent: true,
-      revoked: false,
-      lastSeen: 'Active now',
-    },
-    {
-      id: 'dev-ipad',
-      name: 'iPad Mini',
+      id: 'demo-dev-ipad',
+      name: 'iPad Mini (Demo)',
       kind: 'tablet',
-      statusText: 'Last seen 2h ago',
+      statusText: 'Last seen 2h ago · Demo',
       isCurrent: false,
       revoked: false,
       lastSeen: '2h ago',
     },
-  ],
-  settings: {
-    screenshotBlocking: true,
-    autoLockTimeout: '1m',
-    pinEnabled: true,
-    pinCode: '4829',
-  },
-};
+  ];
+
+  return {
+    ...base,
+    conversations,
+    contacts,
+    devices,
+    activeConversationId: conversations[0].id,
+  };
+}

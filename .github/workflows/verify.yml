@@ -1,0 +1,47 @@
+name: Vesper Verify
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+concurrency:
+  group: vesper-verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Typecheck, Security Gates, Tests & Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript check (workspace)
+        run: npm run lint
+
+      - name: TypeScript check (hardened crypto/security/network)
+        run: npm run typecheck:hardening
+
+      - name: Static security gates
+        run: npm run security:gates
+
+      - name: Client cryptographic & networking unit tests
+        run: npm run test:unit
+
+      - name: Cloudflare Relay DO SQLite & WebSocket tests
+        run: node --test relay/tests/*.test.mjs
+
+      - name: Production PWA build
+        run: npm run build

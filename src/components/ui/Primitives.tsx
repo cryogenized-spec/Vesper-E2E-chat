@@ -1,18 +1,13 @@
 import React, { useMemo } from 'react';
 import { Server, Users } from 'lucide-react';
-import { buildQrCells } from '../../utils/crypto';
+import { buildQrSvgModel } from '../../utils/crypto';
 
 /**
  * Geometric filled shield-lock brand mark matching the Vesper header emblem.
  */
 export function BrandShieldIcon({ className = 'w-[22px] h-[22px]' }: { className?: string }) {
   return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      className={className}
-      aria-hidden="true"
-    >
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
       <path
         d="M12 2.25L4.5 5.6V11.35C4.5 16.25 7.7 20.65 12 22C16.3 20.65 19.5 16.25 19.5 11.35V5.6L12 2.25Z"
         fill="currentColor"
@@ -34,12 +29,7 @@ export function BrandShieldIcon({ className = 'w-[22px] h-[22px]' }: { className
  */
 export function VerifiedShieldIcon({ className = 'w-4 h-4' }: { className?: string }) {
   return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      className={className}
-      aria-hidden="true"
-    >
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
       <path
         d="M12 2.25L4.5 5.6V11.35C4.5 16.25 7.7 20.65 12 22C16.3 20.65 19.5 16.25 19.5 11.35V5.6L12 2.25Z"
         fill="currentColor"
@@ -118,56 +108,35 @@ export function Avatar({
 }
 
 /**
- * Deterministic high-contrast geometric QR matrix with brass center emblem.
+ * Genuine scannable ISO/IEC 18004 QR Code SVG rendered with Project Nayuki's qrcodegen.
  */
 export function QrMatrix({
   seed,
-  size = 112,
-  label = 'Safety number QR code',
+  size = 132,
+  label = 'Scannable QR code',
 }: {
   seed: string;
   size?: number;
   label?: string;
 }) {
-  const cells = useMemo(() => buildQrCells(seed), [seed]);
+  const qr = useMemo(() => {
+    const payload = seed.trim() || 'vesper:v1';
+    return buildQrSvgModel(payload, 3);
+  }, [seed]);
 
   return (
-    <div className="p-2.5 rounded-md bg-on-surface flex items-center justify-center shrink-0">
+    <div className="p-2 rounded-md bg-on-surface flex items-center justify-center shrink-0">
       <svg
         width={size}
         height={size}
-        viewBox="0 0 24 24"
+        viewBox={`0 0 ${qr.viewBoxSize} ${qr.viewBoxSize}`}
         fill="none"
+        shapeRendering="crispEdges"
         aria-label={label}
         role="img"
       >
-        <rect width="24" height="24" fill="#EEF1F5" />
-        {/* Top-left finder */}
-        <rect x="2" y="2" width="5.5" height="5.5" fill="#111518" />
-        <rect x="3" y="3" width="3.5" height="3.5" fill="#EEF1F5" />
-        <rect x="3.9" y="3.9" width="1.7" height="1.7" fill="#111518" />
-        {/* Top-right finder */}
-        <rect x="16.5" y="2" width="5.5" height="5.5" fill="#111518" />
-        <rect x="17.5" y="3" width="3.5" height="3.5" fill="#EEF1F5" />
-        <rect x="18.4" y="3.9" width="1.7" height="1.7" fill="#111518" />
-        {/* Bottom-left finder */}
-        <rect x="2" y="16.5" width="5.5" height="5.5" fill="#111518" />
-        <rect x="3" y="17.5" width="3.5" height="3.5" fill="#EEF1F5" />
-        <rect x="3.9" y="18.4" width="1.7" height="1.7" fill="#111518" />
-        {/* Brass center seal */}
-        <rect x="9.75" y="9.75" width="4.5" height="4.5" rx="0.6" fill="#B58952" />
-        <rect x="11" y="11" width="2" height="2" rx="0.3" fill="#111518" />
-        {/* Deterministic data modules */}
-        {cells.map((cell, idx) => (
-          <rect
-            key={idx}
-            x={cell.x}
-            y={cell.y}
-            width={cell.size}
-            height={cell.size}
-            fill="#111518"
-          />
-        ))}
+        <rect width={qr.viewBoxSize} height={qr.viewBoxSize} fill="#EEF1F5" />
+        <path d={qr.pathData} fill="#111518" />
       </svg>
     </div>
   );
@@ -250,11 +219,18 @@ export function SegmentedControl<T extends string>({
   surfaceClass?: string;
   size?: 'sm' | 'md';
 }) {
+  const colsClass =
+    options.length === 2
+      ? 'grid-cols-2'
+      : options.length === 3
+        ? 'grid-cols-3'
+        : 'grid-cols-4';
+
   return (
     <div
       role="radiogroup"
       aria-label={ariaLabel}
-      className={`grid grid-cols-4 gap-1 p-1 ${surfaceClass} rounded-full border border-outline-variant`}
+      className={`grid ${colsClass} gap-1 p-1 ${surfaceClass} rounded-full border border-outline-variant`}
     >
       {options.map((opt) => {
         const active = opt.value === value;
@@ -267,7 +243,7 @@ export function SegmentedControl<T extends string>({
             onClick={() => onChange(opt.value)}
             className={`${
               size === 'md' ? 'py-2 text-[14px]' : 'py-1.5 text-[12px]'
-            } rounded-full font-label font-semibold transition-colors duration-100 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary ${
+            } px-2 rounded-full font-label font-semibold transition-colors duration-100 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary ${
               active
                 ? 'bg-primary text-on-primary'
                 : 'text-on-surface-variant hover:text-on-surface'

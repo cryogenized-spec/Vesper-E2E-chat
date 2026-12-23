@@ -1,85 +1,149 @@
+import { Ecc, QrCode } from '../lib/qr/qrcodegen';
+import {
+  computeSafetyNumber,
+  defaultCryptoProvider,
+} from '../lib/crypto/webcrypto-adapter';
+import type { EncryptedKeyBackupV1 } from '../lib/crypto/provider';
+import { DEFAULT_KDF_ITERATIONS } from '../lib/crypto/worker-core';
 import type { VesperState } from '../types/vesper';
 
 /**
- * Deterministic simple hash used for generating unique QR matrices
- * and fallback fingerprints synchronously.
+ * Compute real SHA-256 hex digest using the WebCrypto API.
+ * Throws if WebCrypto is unavailable (no non-cryptographic fallback).
  */
-export function hashString(input: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < input.length; i++) {
-    h ^= input.charCodeAt(i);
-    h = Math.imul(h, 16777619);
+export async function sha256Hex(input: string | ArrayBuffer | Uint8Array): Promise<string> {
+  const subtle = globalThis.crypto?.subtle;
+  if (!subtle) {
+    throw new Error('WebCrypto SubtleCrypto is unavailable.');
   }
-  return h >>> 0;
+  let buffer: ArrayBuffer;
+  if (typeof input === 'string') {
+    const encoded = new TextEncoder().encode(input);
+    buffer = encoded.buffer.slice(encoded.byteOffset, encoded.byteOffset + encoded.byteLength) as ArrayBuffer;
+  } else if (input instanceof Uint8Array) {
+    buffer = input.buffer.slice(input.byteOffset, input.byteOffset + input.byteLength) as ArrayBuffer;
+  } else {
+    buffer = input;
+  }
+  const digest = await subtle.digest('SHA-256', buffer);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('')
+    .toUpperCase();
 }
 
 /**
- * Compute real SHA-256 hex digest using the browser Web Crypto API.
- */
-export async function sha256Hex(input: string | ArrayBuffer): Promise<string> {
-  const data =
-    typeof input === 'string' ? new TextEncoder().encode(input) : input;
-  if (typeof crypto !== 'undefined' && crypto.subtle) {
-    const digest = await crypto.subtle.digest('SHA-256', data);
-    return Array.from(new Uint8Array(digest))
-      .map((b) => b.toString(16).padStart(2, '0'))
-      .join('')
-      .toUpperCase();
-  }
-  // Minimal deterministic fallback if Web Crypto is unavailable
-  const fallback = hashString(
-    typeof input === 'string' ? input : new TextDecoder().decode(new Uint8Array(data))
-  );
-  return fallback.toString(16).padStart(8, '0').toUpperCase().repeat(8);
-}
-
-/**
- * Format a 16-char hex string as `XXXX · XXXX · XXXX · XXXX`.
+ * Format a hex fingerprint as `XXXX · XXXX · XXXX · XXXX`.
  */
 export function formatFingerprint(hex: string): string {
-  const clean = hex.replace(/[^A-Fa-f0-9]/g, '').toUpperCase().padEnd(16, '0').slice(0, 16);
-  return clean.match(/.{1,4}/g)?.join(' · ') ?? clean;
+  const clean = hex.replace(/[^A-Fa-f0-9]/g, '').toUpperCase();
+  if (clean.length < 16) {
+    throw new Error('Fingerprint must contain at least 16 hex characters.');
+  }
+  return clean.slice(0, 16).match(/.{1,4}/g)!.join(' · ');
 }
 
 /**
- * Generate a 12 x 5-digit safety number from a seed string.
+ * Generate a deterministic SHA-256-derived 12x5-digit (60-digit) safety number
+ * from both peers' sorted identity fingerprints.
  */
-export function generateSafetyNumber(seed: string): string[] {
-  const blocks: string[] = [];
-  for (let i = 0; i < 12; i++) {
-    const h = hashString(`${seed}::block::${i}`);
-    blocks.push(String(h % 100000).padStart(5, '0'));
+export async function generateSafetyNumber(
+  localFingerprint: string,
+  peerFingerprint: string
+): Promise<string[]> {
+  return computeSafetyNumber(localFingerprint, peerFingerprint);
+}
+
+export type QrSvgModel = {
+  moduleCount: number;
+  border: number;
+  viewBoxSize: number;
+  pathData: string;
+};
+
+/**
+ * Generate a genuinely scannable ISO/IEC 18004 QR code SVG path using Nayuki's MIT qrcodegen.
+ */
+export function buildQrSvgModel(text: string, border: number = 3): QrSvgModel {
+  const qr = QrCode.encodeText(text, Ecc.MEDIUM);
+  return {
+    moduleCount: qr.size,
+    border,
+    viewBoxSize: qr.size + border * 2,
+    pathData: qr.toSvgPath(border),
+  };
+}
+
+export type BackupArchivePayload = {
+  exportedAt: string;
+  identity: VesperState['identity'];
+  contacts: VesperState['contacts'];
+  devices: VesperState['devices'];
+  conversations: Array<Omit<VesperState['conversations'][number], 'draft'>>;
+  settings: Pick<
+    VesperState['settings'],
+    'screenshotBlocking' | 'autoLockTimeout' | 'kdfIterations'
+  >;
+  sessionKeysBase64?: Record<string, string>;
+};
+
+/**
+ * Export a genuinely PBKDF2-SHA256 + AES-256-GCM encrypted `.vesperkey` backup file.
+ * Never exports unencrypted plaintext JSON or raw unwrapped keys.
+ */
+export async function exportLocalKeyBackup(
+  payload: BackupArchivePayload,
+  passphrase: string,
+  iterations: number = DEFAULT_KDF_ITERATIONS
+): Promise<{ filename: string; checksum: string; archive: EncryptedKeyBackupV1 }> {
+  const archive = await defaultCryptoProvider.exportBackup(payload, passphrase, iterations);
+  const handleSlug = payload.identity.handle.replace(/^@/, '').replace(/[^a-zA-Z0-9_-]/g, '') || 'vault';
+  const filename = `vesper-backup-${handleSlug}-${archive.sha256.slice(0, 6).toLowerCase()}.vesperkey`;
+
+  if (typeof document !== 'undefined' && typeof URL !== 'undefined') {
+    const json = JSON.stringify(archive, null, 2);
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = filename;
+    document.body.appendChild(anchor);
+    anchor.click();
+    document.body.removeChild(anchor);
+    URL.revokeObjectURL(url);
   }
-  return blocks;
+
+  return {
+    filename,
+    checksum: archive.sha256,
+    archive,
+  };
 }
 
 /**
- * Generate a deterministic 11x11 binary QR data matrix inside a 24x24 viewport
- * with authentic finder patterns in three corners and an accent brass center.
+ * Verify and decrypt an encrypted `.vesperkey` archive using the user's passphrase.
+ * Throws explicit errors on malformed files, SHA-256 mismatch, or wrong passphrase.
  */
-export function buildQrCells(seed: string): Array<{ x: number; y: number; size: number }> {
-  const cells: Array<{ x: number; y: number; size: number }> = [];
-  const step = 1.5;
-  for (let row = 0; row < 12; row++) {
-    for (let col = 0; col < 12; col++) {
-      // Skip the three 7x7 finder corners & center brass seal
-      const inTopLeft = row < 4 && col < 4;
-      const inTopRight = row < 4 && col >= 8;
-      const inBottomLeft = row >= 8 && col < 4;
-      const inCenter = row >= 4 && row <= 7 && col >= 4 && col <= 7;
-      if (inTopLeft || inTopRight || inBottomLeft || inCenter) continue;
+export async function importLocalKeyBackup(
+  rawFileText: string,
+  passphrase: string
+): Promise<BackupArchivePayload> {
+  const decrypted = await defaultCryptoProvider.importBackup<BackupArchivePayload>(
+    rawFileText,
+    passphrase
+  );
 
-      const bit = hashString(`${seed}:${row}:${col}`) % 100;
-      if (bit > 46) {
-        cells.push({
-          x: 2 + col * 1.66,
-          y: 2 + row * 1.66,
-          size: step,
-        });
-      }
-    }
+  if (
+    !decrypted ||
+    !decrypted.identity ||
+    !Array.isArray(decrypted.conversations) ||
+    !Array.isArray(decrypted.contacts) ||
+    !Array.isArray(decrypted.devices)
+  ) {
+    throw new Error('Decrypted backup is missing required Vesper workspace structures.');
   }
-  return cells;
+
+  return decrypted;
 }
 
 export function formatTimeNow(): string {
@@ -99,47 +163,6 @@ export function formatFileSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-}
-
-/**
- * Trigger a local browser download of an encrypted-style Vesper keyfile JSON archive.
- */
-export async function exportLocalKeyBackup(
-  state: VesperState,
-  passphrase?: string
-): Promise<{ filename: string; checksum: string }> {
-  const salt = passphrase ? await sha256Hex(`vesper-kdf:${passphrase}`) : 'LOCAL_HARDWARE_SEAL';
-  const payload = {
-    format: 'vesper-local-keyfile',
-    schema: 2,
-    exportedAt: new Date().toISOString(),
-    identity: state.identity,
-    kdf: passphrase ? 'SHA-256/PBKDF-Local' : 'Unwrapped-Device-Attestation',
-    saltPreview: salt.slice(0, 16),
-    trustedContacts: state.contacts.map((c) => ({
-      name: c.name,
-      fingerprint: c.keyFingerprint,
-      verified: c.verified,
-    })),
-    linkedDevices: state.devices
-      .filter((d) => !d.revoked)
-      .map((d) => ({ name: d.name, kind: d.kind, lastSeen: d.lastSeen })),
-  };
-  const json = JSON.stringify(payload, null, 2);
-  const checksum = (await sha256Hex(json)).slice(0, 16);
-  const filename = `vesper-keybackup-${state.identity.handle.replace(/^@/, '')}-${checksum.slice(0, 6).toLowerCase()}.vesperkey`;
-
-  const blob = new Blob([json], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement('a');
-  anchor.href = url;
-  anchor.download = filename;
-  document.body.appendChild(anchor);
-  anchor.click();
-  document.body.removeChild(anchor);
-  URL.revokeObjectURL(url);
-
-  return { filename, checksum };
 }
 
 export function getTimerLabel(timer: string): string {
